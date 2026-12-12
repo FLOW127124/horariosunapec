@@ -1012,6 +1012,93 @@ html[data-theme="dark"] .hero:before{color:var(--muted)}
 }
 }
 @media print{.fx-bg,.fx-cursor{display:none!important}}
+
+/* ===== V12: pantalla de inicio de sesión ===== */
+@media screen{
+.auth-dialog{width:min(980px,calc(100% - 32px));max-height:min(92vh,760px);padding:0;overflow:hidden;
+  border:1px solid var(--line);border-radius:26px;background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(20px);
+  box-shadow:0 40px 120px -30px rgba(0,0,0,.65),0 0 0 1px rgba(255,255,255,.03) inset}
+.auth-dialog::backdrop{background:radial-gradient(800px 500px at 50% 40%,rgba(255,38,61,.10),transparent 70%),rgba(4,5,7,.55);backdrop-filter:blur(3px)}
+html:not([data-theme="dark"]) .auth-dialog::backdrop{background:radial-gradient(800px 500px at 50% 40%,rgba(255,38,61,.08),transparent 70%),rgba(240,240,244,.55)}
+.auth-split{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);min-height:600px;max-height:inherit}
+.auth-split>.dlgbody{overflow:auto;padding:38px 42px;display:flex;align-items:center}
+.auth-split .login-shell{width:100%;max-width:420px;margin:auto}
+
+/* Panel de marca */
+.auth-brand{position:relative;overflow:hidden;display:flex;flex-direction:column;padding:30px 34px;color:#ededef;isolation:isolate;
+  background:radial-gradient(600px 380px at 30% 10%,rgba(255,38,61,.35),transparent 65%),radial-gradient(500px 300px at 100% 100%,rgba(0,72,255,.18),transparent 70%),linear-gradient(160deg,#14080b,#08090b 60%)}
+.auth-brand-grid{position:absolute;inset:0;z-index:-1;background-image:radial-gradient(rgba(255,255,255,.09) 1px,transparent 1.2px);background-size:22px 22px;
+  -webkit-mask-image:radial-gradient(90% 80% at 50% 35%,#000,transparent);mask-image:radial-gradient(90% 80% at 50% 35%,#000,transparent)}
+.auth-brand-top{display:flex;align-items:center;gap:9px;font-family:var(--mono);font-size:.66rem;letter-spacing:.2em;color:#a1a6af}
+.auth-dot{width:7px;height:7px;border-radius:50%;background:#3ddc84;box-shadow:0 0 10px #3ddc84;animation:auth-pulse 2s ease-in-out infinite}
+.auth-emblem{position:relative;width:180px;height:180px;margin:34px auto 26px;display:grid;place-items:center}
+.auth-emblem img{width:150px;height:150px;object-fit:contain;filter:drop-shadow(0 18px 40px rgba(255,38,61,.55));animation:auth-float 6s ease-in-out infinite}
+.auth-ring{position:absolute;inset:0;border-radius:50%;border:1px solid rgba(255,255,255,.08);
+  background:conic-gradient(from 0deg,transparent 0 70%,rgba(255,38,61,.9) 85%,transparent 100%);
+  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 2px),#000 calc(100% - 1px));mask:radial-gradient(farthest-side,transparent calc(100% - 2px),#000 calc(100% - 1px));
+  animation:auth-spin 5s linear infinite}
+.auth-headline{margin:0 0 18px;font-size:2rem;line-height:1.05;letter-spacing:-.04em;font-weight:800;color:#fff}
+.auth-headline span{background:linear-gradient(90deg,#ff4d60,#ff263d);-webkit-background-clip:text;background-clip:text;color:transparent}
+.auth-features{list-style:none;margin:0;padding:0;display:grid;gap:9px}
+.auth-features li{display:flex;align-items:center;gap:11px;font-size:.86rem;color:#c9ccd2}
+.auth-features li span{width:30px;height:30px;flex:0 0 auto;display:grid;place-items:center;border-radius:9px;font-size:14px;
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08)}
+.auth-brand-foot{margin-top:auto;padding-top:22px;font-family:var(--mono);font-size:.64rem;letter-spacing:.12em;text-transform:uppercase;color:#6b7079}
+
+/* Formulario */
+.auth-dialog .login-logo{display:none}
+.auth-dialog .login-title{text-align:left;font-size:1.75rem;margin-bottom:6px}
+.auth-dialog .login-sub{text-align:left;margin-bottom:18px;font-size:.92rem}
+.auth-dialog .backend-banner{display:flex;align-items:flex-start;gap:8px;font-size:.78rem;padding:9px 12px;border-radius:12px;margin-bottom:16px;background:var(--soft);border-color:var(--line);color:var(--muted)}
+.auth-dialog .backend-banner.good{background:color-mix(in srgb,var(--ok) 8%,transparent);border-color:color-mix(in srgb,var(--ok) 25%,var(--line));color:var(--text)}
+.auth-dialog .backend-banner.bad{background:color-mix(in srgb,var(--danger) 8%,transparent);border-color:color-mix(in srgb,var(--danger) 25%,var(--line));color:var(--text)}
+.auth-dialog .login-tabs{margin-bottom:18px}
+.auth-dialog .field{gap:7px}
+.auth-dialog .field label{color:var(--text);font-size:.8rem}
+.auth-dialog .input,.auth-dialog .select{height:46px;padding:0 14px;border-radius:12px;font-size:.95rem;background:var(--soft)}
+.auth-dialog .input:focus{background:var(--surface)}
+.pw-wrap{position:relative}
+.pw-wrap .input{padding-right:46px}
+.pw-toggle{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:34px;height:34px;border:0;border-radius:9px;background:transparent;color:var(--muted);display:grid;place-items:center;font-size:15px}
+.pw-toggle:hover{background:var(--surface);color:var(--text)}
+.caps-hint{display:none;margin-top:6px;font-size:.74rem;font-weight:600;color:var(--warn)}
+.caps-hint.on{display:block}
+.auth-dialog .check{font-size:.85rem;color:var(--muted);padding:12px 0 14px}
+.auth-submit{height:48px;font-size:.98rem;font-weight:700;border-radius:12px;gap:10px}
+.auth-submit span{transition:transform .2s}
+.auth-submit:hover span{transform:translateX(3px)}
+.auth-dialog .login-status{text-align:center}
+.auth-dialog #registerPane .grid{gap:12px}
+.auth-dialog #registerBtn{margin-top:18px}
+
+@keyframes auth-spin{to{transform:rotate(360deg)}}
+@keyframes auth-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes auth-pulse{0%,100%{opacity:1}50%{opacity:.35}}
+
+/* Tableta: panel de marca más estrecho */
+@media (max-width:900px){
+  .auth-split{grid-template-columns:300px minmax(0,1fr)}
+  .auth-brand{padding:26px 24px}
+  .auth-emblem{width:140px;height:140px;margin:26px auto 20px}
+  .auth-emblem img{width:116px;height:116px}
+  .auth-headline{font-size:1.6rem}
+  .auth-split>.dlgbody{padding:30px 28px}
+}
+/* Teléfono: cabecera de marca compacta arriba */
+@media (max-width:680px){
+  .auth-dialog{width:100vw!important;height:100dvh!important;max-height:100dvh!important;border-radius:0!important}
+  .auth-split{grid-template-columns:1fr;grid-template-rows:auto 1fr;min-height:100%;height:100%}
+  .auth-brand{padding:calc(16px + env(safe-area-inset-top)) 18px 18px;flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px 14px}
+  .auth-brand-top{width:100%;order:0}
+  .auth-emblem{width:64px;height:64px;margin:0;order:1}
+  .auth-emblem img{width:54px;height:54px}
+  .auth-headline{font-size:1.35rem;margin:0;order:2}
+  .auth-features,.auth-brand-foot{display:none}
+  .auth-split>.dlgbody{padding:22px 18px!important;padding-bottom:calc(28px + env(safe-area-inset-bottom))!important;align-items:flex-start}
+  .auth-dialog .login-title{font-size:1.45rem}
+  .auth-split .login-shell{margin:0 auto}
+}
+}
 </style>
 </head>
 <body>
@@ -1104,16 +1191,30 @@ html[data-theme="dark"] .hero:before{color:var(--muted)}
     </section>
   </aside>
 </div>
-<div class="footer">NoLag Network • UNAPEC • V11 • NRC + Sección • Códigos de horario • Pénsum oficial • Supabase</div>
+<div class="footer">NoLag Network • UNAPEC • V12 • NRC + Sección • Códigos de horario • Pénsum oficial • Supabase</div>
 </main>
 
 <!-- ACCOUNT LOGIN -->
-<dialog id="accountDialog">
+<dialog id="accountDialog" class="auth-dialog">
+<div class="auth-split">
+  <aside class="auth-brand">
+    <div class="auth-brand-grid" aria-hidden="true"></div>
+    <div class="auth-brand-top"><span class="auth-dot"></span>NOLAG NETWORK · UNAPEC</div>
+    <div class="auth-emblem"><span class="auth-ring" aria-hidden="true"></span><img src="nolag-logo.png" alt="NoLag Network" width="150" height="150"></div>
+    <h3 class="auth-headline">Tu cuatrimestre,<br><span>sin choques.</span></h3>
+    <ul class="auth-features">
+      <li><span>🗓️</span>Calendario semanal con choques detectados</li>
+      <li><span>💳</span>Estimado de matrícula al instante</li>
+      <li><span>📈</span>Índice académico y expediente</li>
+      <li><span>☁️</span>Sincronizado en todos tus dispositivos</li>
+    </ul>
+    <div class="auth-brand-foot">Horarios UNAPEC · by NoLag Network</div>
+  </aside>
   <div class="dlgbody">
     <div class="login-shell">
       <div class="login-logo"><img src="nolag-logo.png" alt="NoLag Network" width="84" height="84"></div>
-      <h2 class="login-title">UNAPEC Planner</h2>
-      <p class="login-sub">Inicia sesión con tu usuario o correo. Las cuentas nuevas quedan activas inmediatamente al registrarse.</p>
+      <h2 class="login-title">Accede a tu horario</h2>
+      <p class="login-sub">Entra con tu usuario o correo. Si eres nuevo, crea tu cuenta: queda activa al instante.</p>
 
       <div id="backendStatus" class="backend-banner">Comprobando el sistema de usuarios…</div>
 
@@ -1127,7 +1228,7 @@ html[data-theme="dark"] .hero:before{color:var(--muted)}
         <div class="field"><label for="loginUsername">Usuario o correo</label><input class="input" id="loginUsername" autocomplete="username" placeholder="Usuario o correo"></div>
         <div class="field" style="margin-top:10px"><label for="loginPassword">Contraseña</label><input class="input" id="loginPassword" type="password" autocomplete="current-password" placeholder="••••••••"></div>
         <label class="check"><input id="rememberSession" type="checkbox" checked><span>Mantener la sesión en este dispositivo</span></label>
-        <button class="btn primary" id="loginBtn" type="button" style="width:100%;justify-content:center">Entrar</button>
+        <button class="btn primary auth-submit" id="loginBtn" type="button" style="width:100%;justify-content:center">Entrar <span aria-hidden="true">→</span></button>
         <div class="login-status" id="loginStatus" aria-live="polite"></div>
       </section>
 
@@ -1151,7 +1252,7 @@ html[data-theme="dark"] .hero:before{color:var(--muted)}
           <div class="field"><label for="regPassword">Contraseña *</label><input class="input" id="regPassword" type="password" autocomplete="new-password" placeholder="Mínimo 8 caracteres"></div>
           <div class="field"><label for="regPassword2">Confirmar contraseña *</label><input class="input" id="regPassword2" type="password" autocomplete="new-password"></div>
         </div>
-<button class="btn primary" id="registerBtn" type="button" style="width:100%;justify-content:center">Crear mi cuenta</button>
+<button class="btn primary auth-submit" id="registerBtn" type="button" style="width:100%;justify-content:center">Crear mi cuenta <span aria-hidden="true">→</span></button>
         <div class="login-status" id="registerStatus" aria-live="polite"></div>
       </section>
 
@@ -1169,6 +1270,7 @@ html[data-theme="dark"] .hero:before{color:var(--muted)}
       </section>
     </div>
   </div>
+</div>
 </dialog>
 
 <!-- OWNER USER MANAGER -->
@@ -3046,6 +3148,30 @@ populateHistoryPensum();initTheme();renderPeriod();render();renderPensum();rende
   addEventListener("pointermove",e=>{x=e.clientX;y=e.clientY;c.classList.add("is-on");
     if(!raf)raf=requestAnimationFrame(()=>{raf=0;c.style.transform=`translate3d(${x}px,${y}px,0)`;g.style.setProperty("--cx",x+"px");g.style.setProperty("--cy",y+"px")})},{passive:true});
   document.documentElement.addEventListener("pointerleave",()=>c.classList.remove("is-on"));
+})();
+</script>
+<script>
+/* V12: mejoras del login (no cambia la lógica de cuentas) */
+(()=>{
+  const d=document.getElementById("accountDialog");if(!d)return;
+  // Escape no debe cerrar el login y dejar la página en blanco
+  d.addEventListener("cancel",e=>{if(document.body.classList.contains("auth-locked"))e.preventDefault()});
+  d.addEventListener("close",()=>setTimeout(()=>{if(document.body.classList.contains("auth-locked")&&!d.open){try{d.showModal()}catch{d.setAttribute("open","")}}},0)); // Chrome a veces ignora preventDefault en Escape
+  // Mostrar/ocultar contraseña + aviso de Bloq Mayús
+  d.querySelectorAll('input[type="password"]').forEach(inp=>{
+    const wrap=document.createElement("div");wrap.className="pw-wrap";inp.parentNode.insertBefore(wrap,inp);wrap.appendChild(inp);
+    const btn=document.createElement("button");btn.type="button";btn.className="pw-toggle";btn.textContent="👁";btn.setAttribute("aria-label","Mostrar contraseña");
+    btn.addEventListener("click",()=>{const show=inp.type==="password";inp.type=show?"text":"password";btn.textContent=show?"🙈":"👁";btn.setAttribute("aria-label",show?"Ocultar contraseña":"Mostrar contraseña");inp.focus()});
+    wrap.appendChild(btn);
+    const hint=document.createElement("div");hint.className="caps-hint";hint.textContent="⇪ Bloq Mayús está activado";wrap.after(hint);
+    const caps=e=>{if(e.getModifierState)hint.classList.toggle("on",e.getModifierState("CapsLock"))};
+    inp.addEventListener("keydown",caps);inp.addEventListener("keyup",caps);inp.addEventListener("blur",()=>hint.classList.remove("on"));
+  });
+  // Enter en usuario pasa a la contraseña; Enter en el registro crea la cuenta
+  const u=document.getElementById("loginUsername"),pw=document.getElementById("loginPassword");
+  u&&u.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();pw.focus()}});
+  const reg=document.getElementById("registerPane"),regBtn=document.getElementById("registerBtn");
+  reg&&reg.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.tagName==="INPUT"&&e.target.type!=="checkbox"){e.preventDefault();regBtn.click()}});
 })();
 </script>
 </body>
