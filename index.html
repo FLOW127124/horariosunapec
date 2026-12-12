@@ -3,8 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
-<meta name="theme-color" content="#071a34">
-<title>Mi Horario Universitario — UNAPEC V7.1 Multiusuario</title>
+<meta name="theme-color" content="#0b2a55">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<title>Mi Horario Universitario — UNAPEC</title>
+<meta name="description" content="Planificador de horario universitario UNAPEC: materias, créditos, costos, expediente e índice.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎓</text></svg>">
 <style>
 :root{
   color-scheme:light;
@@ -597,6 +602,196 @@ body.auth-locked .actions .requires-user{display:none!important}
   .warningbody{padding:5px!important}.warningbody h3{font-size:6px!important}.warningbody p,.warningbody .meta,.status{font-size:4.8px!important;margin:2px 0!important}
   dialog{display:none!important}
 }
+
+/* ===== V9: rediseño moderno (solo pantalla; la impresión conserva su estilo) ===== */
+@media screen{
+:root{
+  --bg:#f5f7fb;--surface:#ffffff;--soft:#f3f5fa;--text:#0f172a;--muted:#64748b;--line:#e4e8f0;
+  --navy:#0b2a55;--navy2:#1d4ed8;--accent:#e0a82e;--ok:#15803d;--oksoft:#ecfdf3;
+  --purple:#7c3aed;--purplesoft:#f3efff;--warn:#b45309;--warnsoft:#fff7e6;
+  --danger:#dc2626;--dangersoft:#fef2f2;--info:#2563eb;--infosoft:#eff4ff;
+  --ring:color-mix(in srgb,var(--navy2) 35%,transparent);
+  --shadow:0 1px 2px rgba(15,23,42,.04),0 8px 24px -6px rgba(15,23,42,.08);
+  --shadow-lg:0 2px 4px rgba(15,23,42,.04),0 24px 48px -12px rgba(15,23,42,.18);
+  --radius:20px
+}
+html[data-theme="dark"]{
+  --bg:#0a0f1a;--surface:#111827;--soft:#161f30;--text:#e8edf6;--muted:#94a3b8;--line:#1f2a3d;
+  --navy:#1e3a8a;--navy2:#3b82f6;--accent:#f2c14e;--ok:#4ade80;--oksoft:#0f2a1c;
+  --purple:#a78bfa;--purplesoft:#211a3a;--warn:#fbbf24;--warnsoft:#2b2110;
+  --danger:#f87171;--dangersoft:#2e1416;--info:#60a5fa;--infosoft:#10213f;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px -6px rgba(0,0,0,.45);
+  --shadow-lg:0 24px 60px -12px rgba(0,0,0,.6)
+}
+body{
+  font-family:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  font-feature-settings:"cv11","ss01";-webkit-font-smoothing:antialiased;letter-spacing:-.005em;
+  background:
+    radial-gradient(1200px 500px at 50% -220px,color-mix(in srgb,var(--navy2) 14%,transparent),transparent 70%),
+    var(--bg);
+  transition:background-color .25s,color .25s
+}
+::selection{background:color-mix(in srgb,var(--navy2) 25%,transparent)}
+:focus-visible{outline:2px solid var(--navy2);outline-offset:2px;border-radius:10px}
+
+/* Barra superior */
+.topbar{background:color-mix(in srgb,var(--bg) 78%,transparent);backdrop-filter:saturate(180%) blur(16px);border-bottom-color:color-mix(in srgb,var(--line) 70%,transparent)}
+.topbar-in{padding:10px 22px}
+.brand{font-weight:800;letter-spacing:-.02em;font-size:1.02rem}
+.brandmark{width:38px;height:38px;border-radius:12px;font-size:19px;
+  background:linear-gradient(135deg,var(--navy),var(--navy2));box-shadow:0 6px 16px -4px color-mix(in srgb,var(--navy2) 55%,transparent)}
+.actions{gap:4px;justify-content:flex-end}
+.brand span{white-space:nowrap}
+.actions .btn,.account-chip,.sync-chip{white-space:nowrap}
+.actions .btn{padding-inline:10px}
+.brand{flex:0 0 auto}
+/* Accesos de la barra solo con icono + tooltip (los mismos están en la portada con texto) */
+.actions .lbl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+#coursesBtn,#historyBtn,#settingsBtn,#shareBtn,#usersBtn{width:38px;height:38px;padding:0;justify-content:center;font-size:1.05rem}
+
+/* Botones */
+.btn{border-radius:11px;padding:8px 13px;font-weight:600;font-size:.88rem;border-color:var(--line);
+  box-shadow:0 1px 2px rgba(15,23,42,.05);transition:background-color .15s,border-color .15s,transform .15s,box-shadow .15s}
+.btn:hover{transform:none;border-color:color-mix(in srgb,var(--muted) 40%,var(--line));background:var(--soft)}
+.btn:active{transform:scale(.98)}
+.btn.primary{background:var(--navy);color:#fff;border-color:transparent;box-shadow:0 4px 12px -2px color-mix(in srgb,var(--navy) 50%,transparent)}
+.btn.primary:hover{background:color-mix(in srgb,var(--navy) 85%,var(--navy2));border-color:transparent}
+html[data-theme="dark"] .btn.primary{background:var(--navy2)}
+.btn.danger{background:transparent;color:var(--danger);border-color:color-mix(in srgb,var(--danger) 30%,var(--line))}
+.btn.danger:hover{background:var(--dangersoft)}
+.iconbtn{width:38px;height:38px}
+#coursesBtn,#historyBtn,#settingsBtn,#shareBtn,#usersBtn{background:transparent;border-color:transparent;box-shadow:none;color:var(--muted)}
+#coursesBtn:hover,#historyBtn:hover,#settingsBtn:hover,#shareBtn:hover,#usersBtn:hover{background:var(--soft);color:var(--text)}
+.account-chip,.sync-chip{font-weight:600;padding:6px 11px;background:var(--soft)}
+.print-choice{border-radius:11px;padding:3px 6px 3px 10px}
+.print-choice label{font-weight:600}
+.print-choice select{font-weight:600}
+
+/* Portada */
+.hero{padding:44px 0 26px}
+.crest{width:56px;height:56px;border-radius:18px;font-size:26px;border:0;
+  background:linear-gradient(135deg,var(--navy),var(--navy2));box-shadow:0 12px 30px -8px color-mix(in srgb,var(--navy2) 60%,transparent)}
+.hero h1{font-weight:800;letter-spacing:-.04em;font-size:clamp(2rem,4.4vw,3.6rem);line-height:1.04;
+  background:linear-gradient(180deg,var(--text) 30%,color-mix(in srgb,var(--text) 62%,var(--navy2)));
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{font-size:1rem;line-height:1.6;max-width:680px}
+.rule{width:64px;height:3px;margin:18px auto;background:var(--accent);opacity:.9}
+.chip{font-weight:600;padding:6px 12px;font-size:.8rem;box-shadow:0 1px 2px rgba(15,23,42,.04)}
+
+/* Accesos rápidos */
+.home-quick-actions{gap:12px;margin-bottom:16px}
+.home-action{border-radius:16px;padding:14px;box-shadow:var(--shadow);transition:transform .18s,box-shadow .18s,border-color .18s}
+.home-action:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg);border-color:color-mix(in srgb,var(--navy2) 35%,var(--line))}
+.home-action-icon{width:42px;height:42px;border-radius:12px;background:color-mix(in srgb,var(--navy2) 10%,var(--surface))}
+.home-action b{font-weight:700;font-size:.95rem}
+.home-action small{font-size:.8rem}
+
+/* Métricas */
+.metrics{gap:12px;margin-bottom:20px}
+.metric{border-radius:16px;padding:16px 18px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.metric:after{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:linear-gradient(90deg,var(--navy2),var(--accent));opacity:.8}
+.metric .label{font-weight:600;letter-spacing:.04em;font-size:.72rem}
+.metric .value{font-weight:800;letter-spacing:-.03em;font-size:1.85rem;font-variant-numeric:tabular-nums}
+.metric .sub{font-size:.75rem;line-height:1.4}
+
+/* Horario: cada día con cabecera arriba (más espacio para las clases) */
+.dashboard{gap:20px}
+.schedule{gap:14px}
+.day{grid-template-columns:1fr;border-radius:var(--radius);box-shadow:var(--shadow)}
+.daylabel{flex-direction:row;justify-content:flex-start;gap:10px;padding:12px 18px;text-align:left;
+  background:transparent;color:var(--text);border-bottom:1px solid var(--line)}
+.daylabel strong{font-size:.86rem;letter-spacing:.08em;font-weight:700}
+.daylabel small{margin-left:auto;opacity:1;color:var(--navy2);font-weight:600;font-size:.75rem;
+  background:color-mix(in srgb,var(--navy2) 10%,transparent);padding:3px 9px;border-radius:999px}
+html[data-theme="dark"] .daylabel small{color:var(--info)}
+.classes{padding:14px;gap:12px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.free{display:flex;align-items:center;opacity:.75;box-shadow:none;background:color-mix(in srgb,var(--surface) 60%,transparent)}
+.free .daylabel{flex:0 0 auto;padding-block:12px;border-bottom:0}
+.free .classes{flex:1;justify-content:flex-end;padding:0 18px;min-height:0;font-weight:600}
+
+.cardx{border-radius:14px;padding:15px 15px 15px 18px;min-height:0;background:var(--soft);border-color:transparent;transition:transform .18s,box-shadow .18s,background-color .18s}
+.cardx:hover{transform:translateY(-2px);background:var(--surface);border-color:var(--line);box-shadow:var(--shadow-lg)}
+.cardx:before{width:4px;top:12px;bottom:12px;left:6px;border-radius:999px}
+.cardx.warning{background:var(--warnsoft);border-color:color-mix(in srgb,var(--warn) 25%,transparent)}
+.time{font-weight:700;font-size:.82rem;font-variant-numeric:tabular-nums;display:inline-flex;align-items:center;gap:4px;
+  background:color-mix(in srgb,var(--ok) 12%,transparent);padding:3px 9px;border-radius:999px;margin-bottom:10px}
+.virtual .time{background:color-mix(in srgb,var(--purple) 12%,transparent)}
+.warning .time{background:color-mix(in srgb,var(--warn) 14%,transparent)}
+.code{font-weight:700;font-size:.78rem;letter-spacing:.06em;color:var(--muted)}
+.name{font-weight:700;font-size:1rem;letter-spacing:-.01em;margin:2px 0 10px}
+.meta{font-size:.82rem;gap:4px}
+.meta b{font-weight:600}
+.credit-pill{font-weight:700;background:var(--surface);font-size:.7rem}
+.gap{font-weight:600;font-size:.77rem}
+.badge{font-weight:600;font-size:.72rem;border:0}
+
+/* Paneles laterales: cabecera limpia en lugar del bloque azul */
+.sidebar{gap:14px;top:76px}
+.panel{border-radius:var(--radius);box-shadow:var(--shadow)}
+.panelhead{background:transparent;color:var(--text);padding:15px 18px;border-bottom:1px solid var(--line);font-size:1.05rem}
+.panelhead h2{font-size:.98rem;font-weight:700;letter-spacing:-.01em}
+.summary{padding:6px 18px 10px}
+.sumrow{border-bottom-style:solid;border-bottom-color:color-mix(in srgb,var(--line) 70%,transparent);padding:10px 0;font-size:.9rem}
+.sumicon{width:34px;height:34px;border-radius:10px;font-size:15px}
+.cost-total{font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.costline{border-bottom-style:solid;border-bottom-color:color-mix(in srgb,var(--line) 70%,transparent)}
+.warningpanel .panelhead{background:var(--warnsoft);color:var(--warn)}
+.warningbody{background:var(--surface)}
+.status{font-weight:700}
+.conflict{border-radius:14px;font-weight:600}
+
+/* Diálogos */
+dialog{border-radius:22px;border-color:var(--line);box-shadow:var(--shadow-lg)}
+dialog[open]{animation:v9-pop .22s cubic-bezier(.2,.8,.2,1)}
+dialog::backdrop{background:rgba(8,12,24,.55);backdrop-filter:blur(6px)}
+.dlghead{padding:16px 20px}
+.dlghead h2{font-size:1.12rem;font-weight:700;letter-spacing:-.015em}
+.dlgactions{background:var(--soft)}
+.login-logo{width:60px;height:60px;border-radius:18px;font-size:28px;box-shadow:0 12px 30px -8px color-mix(in srgb,var(--navy2) 60%,transparent);
+  background:linear-gradient(135deg,var(--navy),var(--navy2))}
+.login-title{font-weight:800;letter-spacing:-.03em;font-size:1.6rem}
+.login-tabs{background:var(--soft);border:1px solid var(--line);border-radius:13px;padding:4px;gap:4px}
+.login-tab{border:0;background:transparent;border-radius:10px;font-weight:600;padding:8px}
+.login-tab.active{background:var(--surface);color:var(--text);box-shadow:0 1px 3px rgba(15,23,42,.12)}
+
+/* Formularios */
+.field label{font-weight:600;font-size:.8rem}
+.input,.select,.textarea{border-radius:11px;padding:10px 12px;background:var(--surface);transition:border-color .15s,box-shadow .15s}
+.input:hover,.select:hover,.textarea:hover{border-color:color-mix(in srgb,var(--muted) 40%,var(--line))}
+.input:focus,.select:focus,.textarea:focus{border-color:var(--navy2);box-shadow:0 0 0 4px var(--ring)}
+.check input{accent-color:var(--navy2)}
+
+/* Pestañas */
+.tabbtn,.history-tab{font-weight:600;border-radius:10px;transition:background-color .15s,color .15s}
+.tabbtn:hover,.history-tab:hover{color:var(--text)}
+.tabbtn.active,.history-tab.active{background:var(--text);color:var(--surface)}
+
+/* Listas y tarjetas internas */
+.erow,.pcourse,.history-row,.user-row,.quick-item,.share-list-row,.term-index-row,.archive-card,.hstat,.index-box{border-radius:14px}
+.etitle,.pcourse-title,.user-title,.quick-item-title,.archive-title{font-weight:700}
+.grade,.term-index-value,.index-number,.hstat strong{font-weight:800;font-variant-numeric:tabular-nums}
+
+*{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--muted) 35%,transparent) transparent}
+.footer{margin-top:36px;padding-top:18px;border-top:1px solid var(--line);font-size:.78rem}
+
+@keyframes v9-pop{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes v9-rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.metric,.home-action{animation:v9-rise .35s ease both}
+
+/* Móvil */
+@media (max-width:680px){
+  .hero h1{font-size:clamp(1.7rem,8.5vw,2.3rem)!important}
+  .daylabel{padding:10px 14px!important;justify-content:flex-start!important}
+  .free .classes{padding:0 14px!important}
+  .cardx{padding:13px 13px 13px 17px!important}
+  .metric .value{font-size:1.35rem!important}
+  .mobile-nav{border-radius:18px;box-shadow:var(--shadow-lg)}
+  .mobile-nav button{font-weight:600}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+}
 </style>
 </head>
 <body>
@@ -606,12 +801,12 @@ body.auth-locked .actions .requires-user{display:none!important}
     <div class="actions">
       <span class="sync-chip requires-user" id="syncBadge">☁️ Conectando…</span>
       <span class="account-chip requires-user" id="userChip">👤 Usuario</span>
-      <button class="btn owner-only hidden requires-user" id="usersBtn" type="button">👥 Usuarios</button>
+      <button class="btn owner-only hidden requires-user" id="usersBtn" type="button" title="Usuarios" aria-label="Usuarios">👥 <span class="lbl">Usuarios</span></button>
       <button class="btn iconbtn" id="themeBtn" type="button" title="Cambiar tema">◐</button>
-      <button class="btn requires-user" id="coursesBtn" type="button">📚 Materias cursadas</button>
-      <button class="btn requires-user" id="historyBtn" type="button">🔒 Expediente</button>
-      <button class="btn requires-user" id="settingsBtn" type="button">⚙️ Planificar horario</button>
-      <button class="btn requires-user" id="shareBtn" type="button">🔗 Compartir horario</button>
+      <button class="btn requires-user" id="coursesBtn" type="button" title="Materias cursadas" aria-label="Materias cursadas">📚 <span class="lbl">Materias cursadas</span></button>
+      <button class="btn requires-user" id="historyBtn" type="button" title="Expediente" aria-label="Expediente">🔒 <span class="lbl">Expediente</span></button>
+      <button class="btn requires-user" id="settingsBtn" type="button" title="Planificar horario" aria-label="Planificar horario">⚙️ <span class="lbl">Planificar horario</span></button>
+      <button class="btn requires-user" id="shareBtn" type="button" title="Compartir horario" aria-label="Compartir horario">🔗 <span class="lbl">Compartir horario</span></button>
       <div class="print-choice requires-user">
         <label for="printTheme">PDF</label>
         <select id="printTheme" aria-label="Tema del PDF">
@@ -681,7 +876,7 @@ body.auth-locked .actions .requires-user{display:none!important}
     </section>
   </aside>
 </div>
-<div class="footer">UNAPEC • V8.5 • NRC + Sección • Códigos de horario • Pénsum oficial • Supabase</div>
+<div class="footer">UNAPEC • V9 • NRC + Sección • Códigos de horario • Pénsum oficial • Supabase</div>
 </main>
 
 <!-- ACCOUNT LOGIN -->
