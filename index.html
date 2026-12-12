@@ -1099,6 +1099,58 @@ html:not([data-theme="dark"]) .auth-dialog::backdrop{background:radial-gradient(
   .auth-split .login-shell{margin:0 auto}
 }
 }
+
+/* ===== V13: menú lateral pulido + selector de pénsum ===== */
+@media screen{
+.acct-row{display:flex;gap:8px;align-items:stretch}
+.pv-wrap{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.pv-card{position:relative;text-align:left;border:1px solid var(--line);border-radius:14px;padding:13px 14px;background:var(--soft);color:var(--text);
+  display:grid;gap:3px;transition:border-color .15s,box-shadow .15s,transform .15s}
+.pv-card:hover{border-color:rgba(255,38,61,.45);transform:translateY(-1px)}
+.pv-card.on{border-color:#ff263d;box-shadow:0 0 0 3px rgba(255,38,61,.18);background:color-mix(in srgb,#ff263d 7%,var(--soft))}
+.pv-card .pv-code{font-family:var(--mono);font-size:1.15rem;font-weight:700;letter-spacing:.02em}
+.pv-card .pv-tag{position:absolute;top:12px;right:12px;font-size:.66rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:999px;background:var(--surface);border:1px solid var(--line);color:var(--muted)}
+.pv-card.newest .pv-tag{color:#ff4d60;border-color:rgba(255,38,61,.35);background:rgba(255,38,61,.1)}
+.pv-card small{color:var(--muted);font-size:.78rem;line-height:1.4}
+.pv-card .pv-check{display:none;color:#ff263d;font-weight:700;font-size:.78rem;margin-top:4px}
+.pv-card.on .pv-check{display:block}
+.pv-dialog{width:min(640px,calc(100% - 24px))}
+.pv-sub{font-size:.85rem;color:var(--muted);margin-top:4px}
+.pv-cards{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pv-dialog .pv-card{padding:18px}
+.pv-dialog .pv-card .pv-code{font-size:1.5rem}
+.pv-note{margin:16px 0 0;font-size:.8rem;color:var(--muted);line-height:1.5}
+#pensumVersionBox:empty{display:none}
+
+/* Tarjeta de cuenta */
+#userChip .avatar{width:34px;height:34px;flex:0 0 auto;border-radius:11px;display:grid;place-items:center;font-weight:800;font-size:.8rem;color:#fff;
+  background:linear-gradient(135deg,#ff263d,#9e0d22);box-shadow:0 6px 16px -6px rgba(255,38,61,.7)}
+#userChip .acct-text{display:flex;flex-direction:column;min-width:0;line-height:1.2;text-align:left}
+#userChip .acct-text b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.86rem}
+#userChip .acct-text small{color:var(--muted);font-size:.72rem;font-weight:500}
+
+@media (min-width:1101px){
+  body:not(.auth-locked) .topbar{overflow-x:hidden}
+  .topbar-in{min-width:0}
+  .actions{min-width:0}
+  .nav-label.l4{order:12}
+  #pensumPickBtn{order:13;position:relative;gap:12px;padding:7px 10px;justify-content:flex-start;font-weight:600;color:var(--text);border:1px solid var(--line);background:var(--soft)}
+  #pensumPickBtn:hover{border-color:rgba(255,38,61,.4);background:linear-gradient(90deg,rgba(255,38,61,.12),transparent)}
+  #pensumPickBtn .lbl{display:flex;flex-direction:column;line-height:1.15;text-align:left;min-width:0}
+  #pensumPickBtn .lbl b{font-family:var(--mono);font-size:.9rem}
+  #pensumPickBtn .lbl small{font-size:.7rem;color:var(--muted);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .print-choice{border-radius:12px}
+  .print-choice label{font-family:var(--mono);font-size:.68rem;letter-spacing:.1em}
+  .print-choice select{text-align:right;font-size:.85rem;font-weight:600;padding-right:4px}
+  #syncBadge{order:20;align-self:flex-start;width:auto;padding:5px 10px;border-radius:999px;font-size:.68rem}
+  #userChip{order:21;display:flex;align-items:center;gap:10px;padding:10px;border-radius:14px;min-width:0;white-space:normal;
+    background:linear-gradient(135deg,rgba(255,38,61,.08),transparent 70%),var(--soft)}
+  .acct-row{order:22}
+  .acct-row #themeBtn,.acct-row #logoutBtn{flex:1;justify-content:center;padding:9px 10px;height:auto;width:auto}
+  .acct-row #themeBtn:after{content:"Tema"}
+}
+@media (max-width:680px){.pv-wrap,.pv-cards{grid-template-columns:1fr}}
+}
 </style>
 </head>
 <body>
@@ -1107,12 +1159,11 @@ html:not([data-theme="dark"]) .auth-dialog::backdrop{background:radial-gradient(
   <div class="topbar-in">
     <div class="brand"><img class="brandlogo" src="nolag-logo.png" alt="NoLag Network" width="44" height="44"><span class="brandtext"><b>Horarios UNAPEC</b><small>By Francisco Abreu</small></span></div>
     <div class="actions">
-      <span class="nav-label l1">Principal</span><span class="nav-label l2">Exportar</span><span class="nav-label l3">Cuenta</span>
+      <span class="nav-label l1">Principal</span><span class="nav-label l2">Exportar</span><span class="nav-label l3">Cuenta</span><span class="nav-label l4">Pénsum</span>
       <span class="sync-chip requires-user" id="syncBadge">☁️ Conectando…</span>
       <span class="account-chip requires-user" id="userChip">👤 Usuario</span>
       <button class="btn owner-only hidden requires-user" id="usersBtn" type="button" title="Usuarios" aria-label="Usuarios"><span class="ico">👥</span><span class="lbl">Usuarios</span></button>
-      <button class="btn iconbtn" id="themeBtn" type="button" title="Cambiar tema">◐</button>
-      <button class="btn requires-user" id="coursesBtn" type="button" title="Materias cursadas" aria-label="Materias cursadas"><span class="ico">📚</span><span class="lbl">Materias cursadas</span></button>
+            <button class="btn requires-user" id="coursesBtn" type="button" title="Materias cursadas" aria-label="Materias cursadas"><span class="ico">📚</span><span class="lbl">Materias cursadas</span></button>
       <button class="btn requires-user" id="historyBtn" type="button" title="Expediente" aria-label="Expediente"><span class="ico">🔒</span><span class="lbl">Expediente</span></button>
       <button class="btn requires-user" id="settingsBtn" type="button" title="Planificar horario" aria-label="Planificar horario"><span class="ico">⚙️</span><span class="lbl">Planificar horario</span></button>
       <button class="btn requires-user" id="shareBtn" type="button" title="Compartir horario" aria-label="Compartir horario"><span class="ico">🔗</span><span class="lbl">Compartir horario</span></button>
@@ -1123,7 +1174,8 @@ html:not([data-theme="dark"]) .auth-dialog::backdrop{background:radial-gradient(
         </select>
       </div>
       <button class="btn primary requires-user" id="printBtn" type="button">🖨️ Imprimir / PDF</button>
-      <button class="btn danger requires-user" id="logoutBtn" type="button">Salir</button>
+      <button class="btn requires-user" id="pensumPickBtn" type="button" title="Elegir mi pénsum"><span class="ico">📘</span><span class="lbl" id="pensumPickLbl">Mi pénsum</span></button>
+      <div class="acct-row"><button class="btn iconbtn" id="themeBtn" type="button" title="Cambiar tema">◐</button><button class="btn danger requires-user" id="logoutBtn" type="button">Salir</button></div>
     </div>
   </div>
 </header>
@@ -1191,8 +1243,15 @@ html:not([data-theme="dark"]) .auth-dialog::backdrop{background:radial-gradient(
     </section>
   </aside>
 </div>
-<div class="footer">NoLag Network • UNAPEC • V12 • NRC + Sección • Códigos de horario • Pénsum oficial • Supabase</div>
+<div class="footer">NoLag Network • UNAPEC • V13 • NRC + Sección • Códigos de horario • Pénsum oficial • Supabase</div>
 </main>
+
+<!-- V13: ELEGIR PÉNSUM -->
+<dialog id="pensumChooser" class="pv-dialog">
+  <div class="dlghead"><div><h2>¿Cuál es tu pénsum?</h2><div class="pv-sub" id="pvSub"></div></div><button class="btn iconbtn" id="pvClose" type="button" aria-label="Cerrar">✕</button></div>
+  <div class="dlgbody"><div class="pv-cards" id="pvCards"></div>
+    <p class="pv-note">Lo encuentras en tu <b>autoservicio / kárdex</b> de UNAPEC como “Código pensum”. Puedes cambiarlo luego desde el menú <b>Pénsum</b> o en <b>Planificar horario → Pénsum</b>.</p></div>
+</dialog>
 
 <!-- ACCOUNT LOGIN -->
 <dialog id="accountDialog" class="auth-dialog">
@@ -1489,6 +1548,7 @@ html:not([data-theme="dark"]) .auth-dialog::backdrop{background:radial-gradient(
     </section>
 
     <section id="pensumTab" class="admin-tab hidden">
+      <div id="pensumVersionBox"></div>
       <div class="pensum-controls">
         <input class="input" id="pensumSearch" placeholder="Buscar por código o asignatura…">
         <select class="select" id="pensumPeriod">
@@ -2213,7 +2273,7 @@ function renderHistory(){
   const withdrawals=historyData.filter(x=>String(x.status||"").toUpperCase()==="RETIRADA").length;
   const remaining=Math.max(0,CORE_TOTAL_CREDITS-credits);
   const passedCodes=new Set(historyData.filter(x=>["APROBADA","CONVALIDADA","EQUIVALENCIA","EXONERADA"].includes(String(x.status||"").toUpperCase())).map(x=>x.code));
-  const unlockedCourses=PENSUM.filter(x=>!x.supplemental&&!x.elective&&x.prereq&&!String(x.prereq).includes("%")&&String(x.prereq).split("+").every(k=>passedCodes.has(k.trim()))).length;
+  const unlockedCourses=PENSUM.filter(x=>!x.supplemental&&!x.elective&&x.prereq&&!String(x.prereq).includes("%")&&String(x.prereq).split(/[+,]/).every(k=>passedCodes.has(k.trim()))).length;
   const insights=[
     `🎓 Progreso: <b>${progress.toFixed(1)}%</b> del plan principal (${credits} aprobados; ${remaining} pendientes).`,
     calc.index===null?`📈 Índice: todavía no hay suficientes calificaciones con valor numérico.`:`📈 Índice acumulado estimado: <b>${calc.index.toFixed(2)}</b>. Condición oficial estimada: <b>${lvl.official}</b>.`,
@@ -3172,6 +3232,94 @@ populateHistoryPensum();initTheme();renderPeriod();render();renderPensum();rende
   u&&u.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();pw.focus()}});
   const reg=document.getElementById("registerPane"),regBtn=document.getElementById("registerBtn");
   reg&&reg.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.tagName==="INPUT"&&e.target.type!=="checkbox"){e.preventDefault();regBtn.click()}});
+})();
+</script>
+<script>
+/* V13: pénsum por versión (plan nuevo / plan anterior) elegido por cada estudiante.
+   Los planes salen de pensums.json (generado desde la API pública de UNAPEC). Si no carga, se usa el backend como antes. */
+(()=>{
+  const KEY="pensum_version_map";
+  const getMap=()=>{try{return JSON.parse(localStorage.getItem(KEY)||"{}")||{}}catch{return{}}};
+  const setMap=m=>localStorage.setItem(KEY,JSON.stringify(m));
+  let CAT=null,career=null,asked=false;
+  const ready=fetch("pensums.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(j=>{CAT=j}).catch(e=>console.warn("pensums.json:",e));
+  const toCourse=([period,code,name,credits,prereq])=>{const o={period,code,name,credits,prereq};if(period==="E")o.elective=true;return o};
+  const versionsOf=car=>CAT?.careers?.[car]?.versions||[];
+  const chosen=car=>{const v=versionsOf(car),c=getMap()[car];return v.find(x=>x.code===c)||v[0]};
+
+  function apply(car){
+    const c=CAT.careers[car],v=chosen(car);
+    currentPensumMeta={career_code:car,career_name:c.name,pensum_code:v.code,effective_date:v.effective,total_credits:v.total};
+    PENSUM=v.courses.map(toCourse);CORE_TOTAL_CREDITS=Number(v.total)||CORE_TOTAL_CREDITS;
+    try{populateHistoryPensum();renderPensum();renderQuickFinder();renderPensumMetadata();validateScheduleCodes()}catch(e){console.warn(e)}
+    paint();
+  }
+  function cardHTML(car,v,i){
+    const cur=chosen(car),other=versionsOf(car).find(x=>x!==v),oc=new Set((other?.courses||[]).map(x=>x[1]));
+    const only=v.courses.filter(x=>x[0]!=="E"&&!oc.has(x[1])).length;
+    return `<button type="button" class="pv-card${v===cur?" on":""}${i===0?" newest":""}" data-v="${esc(v.code)}">
+      <span class="pv-tag">${i===0?"Más reciente":"Anterior"}</span>
+      <span class="pv-code">${esc(v.code)}</span><b>${esc(v.label)}</b>
+      <small>${v.total} créditos · ${v.courses.filter(x=>x[0]!=="E").length} asignaturas${v.effective?` · vigente desde ${esc(v.effective)}`:""}</small>
+      <small>${only} asignatura(s) que no están en el otro plan</small>
+      <span class="pv-check">✓ Tu pénsum</span></button>`;
+  }
+  function paint(){
+    const v=career&&CAT?.careers?.[career]?chosen(career):null;
+    const lbl=document.getElementById("pensumPickLbl");
+    if(lbl)lbl.innerHTML=v?`<b>${esc(v.code)}</b><small>${esc(v.label)} · ${esc(CAT.careers[career].name)}</small>`:"Mi pénsum";
+    const box=document.getElementById("pensumVersionBox");
+    if(box)box.innerHTML=v?`<div class="pv-wrap">${versionsOf(career).map((x,i)=>cardHTML(career,x,i)).join("")}</div>`:"";
+    box&&box.querySelectorAll(".pv-card").forEach(b=>b.addEventListener("click",()=>pick(b.dataset.v)));
+  }
+  function pick(code){
+    const m=getMap();m[career]=code;setMap(m);apply(career);
+    try{save()}catch(e){} // sincroniza la preferencia con la nube junto al resto del estado
+    const d=document.getElementById("pensumChooser");if(d?.open){renderChooser();setTimeout(()=>d.close(),350)}
+  }
+  function renderChooser(){
+    const c=CAT.careers[career];
+    document.getElementById("pvSub").textContent=`${c.name} tiene dos planes publicados por UNAPEC. Elige el que corresponde a tu matrícula.`;
+    const cards=document.getElementById("pvCards");
+    cards.innerHTML=c.versions.map((x,i)=>cardHTML(career,x,i)).join("");
+    cards.querySelectorAll(".pv-card").forEach(b=>b.addEventListener("click",()=>pick(b.dataset.v)));
+  }
+  async function openChooser(){
+    await ready;if(!career||!CAT?.careers?.[career])return;
+    renderChooser();const d=document.getElementById("pensumChooser");if(!d.open)d.showModal();
+  }
+  document.getElementById("pvClose").addEventListener("click",()=>document.getElementById("pensumChooser").close());
+  document.getElementById("pensumPickBtn").addEventListener("click",openChooser);
+
+  const baseLoad=loadPensumForCareer;
+  loadPensumForCareer=async function(code){
+    await ready;const car=String(code||"ISO").toUpperCase();
+    if(!CAT?.careers?.[car])return baseLoad.apply(this,arguments);
+    career=car;apply(car);
+    // Primera vez: preguntar cuál de los dos planes es el suyo (después de que llegue lo sincronizado)
+    if(!getMap()[car]&&!asked){asked=true;setTimeout(()=>{if(!getMap()[car]&&!document.body.classList.contains("auth-locked"))openChooser()},1800)}
+  };
+  const baseGP=getPreferences;
+  getPreferences=function(){return {...baseGP.apply(this,arguments),pensumVersions:getMap()}};
+  const baseBundle=applyBundle;
+  applyBundle=async function(bundle){
+    const r=await baseBundle.apply(this,arguments);
+    const pv=bundle?.preferences?.pensumVersions;
+    if(pv&&typeof pv==="object"){setMap({...getMap(),...pv});if(career&&CAT?.careers?.[career])apply(career)}
+    return r;
+  };
+  // Tarjeta de cuenta: iniciales + nombre + rol
+  const baseBar=renderUserBar;
+  renderUserBar=function(){
+    const r=baseBar.apply(this,arguments);
+    const chip=document.getElementById("userChip");
+    if(chip&&typeof currentUser!=="undefined"&&currentUser){
+      const name=String(currentUser.displayName||"Usuario"),ini=name.split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join("").toUpperCase();
+      chip.title=name;
+      chip.innerHTML=`<span class="avatar">${esc(ini||"U")}</span><span class="acct-text"><b>${esc(name)}</b><small>${currentUser.role==="owner"?"Propietario":"Estudiante"}</small></span>`;
+    }
+    return r;
+  };
 })();
 </script>
 </body>
