@@ -1151,6 +1151,7 @@ html:not([data-theme="dark"]) .auth-dialog::backdrop{background:radial-gradient(
 }
 @media (max-width:680px){.pv-wrap,.pv-cards{grid-template-columns:1fr}}
 }
+.hello-print{display:none}@media print{.hello-screen{display:none}.hello-print{display:inline}}
 </style>
 </head>
 <body>
@@ -1183,7 +1184,7 @@ html:not([data-theme="dark"]) .auth-dialog::backdrop{background:radial-gradient(
 <main class="app">
 <section class="hero">
   <div class="crest">🎓</div>
-  <h1>Horario — Próximo Cuatrimestre</h1>
+  <h1><span id="helloTitle" class="hello-screen">Hola 👋</span><span class="hello-print">Horario — Próximo Cuatrimestre</span></h1>
   <p>Planificador académico multiusuario de Ingeniería de Software de UNAPEC. Cada cuenta mantiene su propio horario, expediente, costos, periodos y preferencias sincronizados con Supabase.</p>
   <div class="rule"></div>
   <div class="chips">
@@ -1243,7 +1244,7 @@ html:not([data-theme="dark"]) .auth-dialog::backdrop{background:radial-gradient(
     </section>
   </aside>
 </div>
-<div class="footer">NoLag Network • UNAPEC • V13 • NRC + Sección • Códigos de horario • Pénsum oficial • Supabase</div>
+<div class="footer">NoLag Network • UNAPEC • V13.1 • NRC + Sección • Códigos de horario • Pénsum oficial • Supabase</div>
 </main>
 
 <!-- V13: ELEGIR PÉNSUM -->
@@ -3316,6 +3317,7 @@ populateHistoryPensum();initTheme();renderPeriod();render();renderPensum();rende
     if(chip&&typeof currentUser!=="undefined"&&currentUser){
       const name=String(currentUser.displayName||"Usuario"),ini=name.split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join("").toUpperCase();
       chip.title=name;
+      const h=document.getElementById("helloTitle");if(h)h.textContent=`Hola, ${name.split(/\s+/)[0]||name}`;
       chip.innerHTML=`<span class="avatar">${esc(ini||"U")}</span><span class="acct-text"><b>${esc(name)}</b><small>${currentUser.role==="owner"?"Propietario":"Estudiante"}</small></span>`;
     }
     return r;
