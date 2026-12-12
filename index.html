@@ -1152,6 +1152,55 @@ html:not([data-theme="dark"]) .auth-dialog::backdrop{background:radial-gradient(
 @media (max-width:680px){.pv-wrap,.pv-cards{grid-template-columns:1fr}}
 }
 .hello-print{display:none}@media print{.hello-screen{display:none}.hello-print{display:inline}}
+
+/* ===== V14: panel de administración ===== */
+@media screen{
+dialog.admin-x{width:min(1100px,96vw)}
+.admin-x .dlghead{align-items:center}
+.ax-head{display:flex;align-items:center;gap:14px;min-width:0}
+.ax-head h2{margin:0}
+.ax-sub{font-size:.82rem;color:var(--muted);margin-top:3px}
+.ax-badge{font-family:var(--mono);font-size:.66rem;font-weight:700;letter-spacing:.14em;padding:6px 9px;border-radius:9px;color:#fff;
+  background:linear-gradient(135deg,#ff263d,#9e0d22);box-shadow:0 8px 20px -8px rgba(255,38,61,.8)}
+.ax-avatar{width:46px;height:46px;flex:0 0 auto;border-radius:14px;display:grid;place-items:center;font-weight:800;color:#fff;
+  background:linear-gradient(135deg,hsl(var(--h,350) 80% 55%),hsl(calc(var(--h,350) + 30) 70% 35%))}
+#usersDialog .user-create{display:none}
+#usersDialog .user-manager-grid{grid-template-columns:1fr}
+#usersDialog .toolbar{margin-bottom:10px}
+#usersCount{font-family:var(--mono);font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.ax-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.ax-stat{border:1px solid var(--line);background:var(--soft);border-radius:14px;padding:12px 14px;position:relative;overflow:hidden}
+.ax-stat small{font-family:var(--mono);font-size:.64rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.ax-stat b{display:block;font-size:1.6rem;font-weight:800;margin-top:2px;font-variant-numeric:tabular-nums}
+.ax-stat span{font-size:.74rem;color:var(--muted)}
+.ax-stat.hot{background:linear-gradient(135deg,rgba(255,38,61,.16),transparent 70%),var(--soft);border-color:rgba(255,38,61,.35)}
+.ax-tools{display:grid;grid-template-columns:minmax(0,1fr) 210px 150px;gap:10px;margin-bottom:14px}
+#usersList.user-list{max-height:52vh;gap:8px}
+.ax-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;border:1px solid var(--line);background:var(--soft);
+  border-radius:14px;padding:12px 14px;transition:border-color .15s,background-color .15s}
+.ax-row:hover{border-color:rgba(255,38,61,.35);background:color-mix(in srgb,#ff263d 4%,var(--soft))}
+.ax-row.off{opacity:.62}
+.ax-row .ax-avatar{width:40px;height:40px;border-radius:12px;font-size:.85rem}
+.ax-name{font-weight:700;display:flex;gap:7px;align-items:center;flex-wrap:wrap;min-width:0}
+.ax-meta{font-size:.78rem;color:var(--muted);margin-top:3px;display:flex;gap:6px 12px;flex-wrap:wrap}
+.ax-meta span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.ax-chip{font-family:var(--mono);font-size:.66rem;font-weight:600;letter-spacing:.06em;padding:3px 7px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--muted)}
+.ax-chip.own{color:#ff4d60;border-color:rgba(255,38,61,.35);background:rgba(255,38,61,.1)}
+.ax-chip.off{color:var(--danger);border-color:color-mix(in srgb,var(--danger) 35%,var(--line))}
+.ax-acts{display:flex;gap:6px;align-items:center}
+.ax-acts .btn{height:34px;padding:0 11px;font-size:.8rem}
+.ax-acts .ax-ic{width:34px;padding:0;justify-content:center}
+.ax-empty{padding:30px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:14px}
+#managedUserDialog .managed-tabs{border-bottom:1px solid var(--line);padding-bottom:12px}
+@media (max-width:760px){
+  .ax-stats{grid-template-columns:1fr 1fr}
+  .ax-tools{grid-template-columns:1fr 1fr}.ax-tools #axSearch{grid-column:1/-1}
+  .ax-row{grid-template-columns:auto minmax(0,1fr)}
+  .ax-acts{grid-column:1/-1;justify-content:flex-start;flex-wrap:wrap}
+  .ax-acts .user-view{flex:1;justify-content:center}
+  #usersList.user-list{max-height:none}
+}
+}
 </style>
 </head>
 <body>
@@ -1244,7 +1293,7 @@ html:not([data-theme="dark"]) .auth-dialog::backdrop{background:radial-gradient(
     </section>
   </aside>
 </div>
-<div class="footer">NoLag Network • UNAPEC • V13.1 • NRC + Sección • Códigos de horario • Pénsum oficial • Supabase</div>
+<div class="footer">NoLag Network • UNAPEC • V14 • NRC + Sección • Códigos de horario • Pénsum oficial • Supabase</div>
 </main>
 
 <!-- V13: ELEGIR PÉNSUM -->
@@ -1334,13 +1383,19 @@ html:not([data-theme="dark"]) .auth-dialog::backdrop{background:radial-gradient(
 </dialog>
 
 <!-- OWNER USER MANAGER -->
-<dialog id="usersDialog">
+<dialog id="usersDialog" class="admin-x">
   <div class="dlghead">
-    <div><h2>Administrar usuarios</h2><div style="font-size:.82rem;color:var(--muted);margin-top:3px">Solo el propietario puede crear, desactivar, reactivar, resetear o eliminar cuentas.</div></div>
+    <div class="ax-head"><span class="ax-badge">ADMIN</span><div><h2>Panel de administración</h2><div class="ax-sub">Estudiantes, horarios, expedientes y accesos. Solo visible para el propietario.</div></div></div>
     <button class="btn iconbtn" id="closeUsers" type="button">✕</button>
   </div>
   <div class="dlgbody">
     <div id="userManagerBackend" class="backend-banner">Verificando backend…</div>
+    <div class="ax-stats" id="axStats"></div>
+    <div class="ax-tools">
+      <input class="input" id="axSearch" type="search" placeholder="Buscar por nombre, usuario, matrícula o correo…" autocomplete="off">
+      <select class="select" id="axCareer"><option value="">Todas las carreras</option></select>
+      <select class="select" id="axStatus"><option value="">Todos</option><option value="on">Activos</option><option value="off">Desactivados</option></select>
+    </div>
     <div class="user-manager-grid">
       <section class="user-create">
         <h3 style="margin:0 0 12px">Registro abierto</h3>
@@ -1363,9 +1418,9 @@ html:not([data-theme="dark"]) .auth-dialog::backdrop{background:radial-gradient(
 </dialog>
 
 <!-- OWNER STUDENT VIEW -->
-<dialog id="managedUserDialog">
+<dialog id="managedUserDialog" class="admin-x">
   <div class="dlghead">
-    <div><h2 id="managedUserTitle">Estudiante</h2><div id="managedUserSubtitle" style="font-size:.82rem;color:var(--muted);margin-top:3px"></div></div>
+    <div class="ax-head"><span class="ax-avatar" id="muAvatar">?</span><div><h2 id="managedUserTitle">Estudiante</h2><div id="managedUserSubtitle" class="ax-sub"></div></div></div>
     <button class="btn iconbtn" id="closeManagedUser" type="button">✕</button>
   </div>
   <div class="dlgbody">
@@ -3321,6 +3376,69 @@ populateHistoryPensum();initTheme();renderPeriod();render();renderPensum();rende
       chip.innerHTML=`<span class="avatar">${esc(ini||"U")}</span><span class="acct-text"><b>${esc(name)}</b><small>${currentUser.role==="owner"?"Propietario":"Estudiante"}</small></span>`;
     }
     return r;
+  };
+})();
+</script>
+<script>
+/* V14: panel de administración — estadísticas, búsqueda y filas nuevas. Reutiliza las funciones originales. */
+(()=>{
+  let ALL=[];
+  const hue=t=>{let h=0;for(const c of String(t))h=(h*31+c.charCodeAt(0))%360;return h};
+  const initials=n=>String(n||"?").split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join("").toUpperCase()||"?";
+  const norm=t=>String(t||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
+  const fmtDate=d=>{const x=d?new Date(d):null;return x&&!isNaN(x)?x.toLocaleDateString("es-DO",{day:"numeric",month:"short",year:"numeric"}):""};
+
+  function stats(){
+    const on=ALL.filter(u=>u.active!==false).length,careers=new Map();
+    ALL.forEach(u=>{const k=u.career_code||"—";careers.set(k,(careers.get(k)||0)+1)});
+    const top=[...careers].sort((a,b)=>b[1]-a[1])[0];
+    const recent=ALL.filter(u=>{const d=new Date(u.created_at||0);return Date.now()-d<30*864e5}).length;
+    $("#axStats").innerHTML=`
+      <div class="ax-stat hot"><small>Estudiantes</small><b>${ALL.length}</b><span>cuentas registradas</span></div>
+      <div class="ax-stat"><small>Activos</small><b>${on}</b><span>${ALL.length-on} desactivado(s)</span></div>
+      <div class="ax-stat"><small>Carreras</small><b>${careers.size}</b><span>${top?`más: ${esc(top[0])} (${top[1]})`:"—"}</span></div>
+      <div class="ax-stat"><small>Nuevos (30 días)</small><b>${ALL.some(u=>u.created_at)?recent:"—"}</b><span>registros recientes</span></div>`;
+    const sel=$("#axCareer"),cur=sel.value;
+    sel.innerHTML='<option value="">Todas las carreras</option>'+[...careers.keys()].sort().map(k=>{
+      const n=ALL.find(u=>(u.career_code||"—")===k)?.career_name;return `<option value="${esc(k)}">${esc(n?`${n} (${k})`:k)} · ${careers.get(k)}</option>`}).join("");
+    sel.value=cur;
+  }
+  function row(u){
+    const name=u.full_name||u.username,off=u.active===false,since=fmtDate(u.created_at);
+    return `<div class="ax-row${off?" off":""}">
+      <span class="ax-avatar" style="--h:${hue(u.username||name)}">${esc(initials(name))}</span>
+      <div style="min-width:0">
+        <div class="ax-name">${esc(name)} <span class="ax-chip">${esc(u.career_code||"—")}</span>${u.role==="owner"?'<span class="ax-chip own">Propietario</span>':""}${off?'<span class="ax-chip off">Desactivado</span>':""}</div>
+        <div class="ax-meta"><span>@${esc(u.username)}</span><span>🎓 ${esc(u.matricula||"—")}</span><span>✉️ ${esc(u.email||"—")}</span>${since?`<span>📅 ${esc(since)}</span>`:""}</div>
+      </div>
+      <div class="ax-acts">
+        <button class="btn primary user-view" data-id="${u.user_id}" type="button">Abrir ficha →</button>
+        ${u.role==="owner"?"":`<button class="btn ax-ic user-toggle" data-id="${u.user_id}" data-on="${off?0:1}" type="button" title="${off?"Reactivar cuenta":"Desactivar cuenta"}" aria-label="${off?"Reactivar cuenta":"Desactivar cuenta"}">${off?"▶️":"⏸️"}</button>`}
+        <button class="btn ax-ic user-pass" data-id="${u.user_id}" data-name="${esc(u.username)}" type="button" title="Cambiar contraseña" aria-label="Cambiar contraseña">🔑</button>
+        ${u.role==="owner"?"":`<button class="btn danger ax-ic user-delete" data-id="${u.user_id}" data-name="${esc(u.username)}" type="button" title="Eliminar cuenta" aria-label="Eliminar cuenta">🗑️</button>`}
+      </div></div>`;
+  }
+  function paint(){
+    const q=norm($("#axSearch").value.trim()),car=$("#axCareer").value,st=$("#axStatus").value;
+    const rows=ALL.filter(u=>(!car||(u.career_code||"—")===car)&&(!st||(st==="off")===(u.active===false))
+      &&(!q||norm([u.full_name,u.username,u.matricula,u.email,u.career_name].join(" ")).includes(q)))
+      .sort((a,b)=>(b.role==="owner")-(a.role==="owner")||String(a.full_name||a.username).localeCompare(String(b.full_name||b.username),"es"));
+    $("#usersCount").textContent=rows.length===ALL.length?`${ALL.length} estudiante${ALL.length===1?"":"s"}`:`${rows.length} de ${ALL.length} estudiantes`;
+    $("#usersList").innerHTML=rows.map(row).join("")||`<div class="ax-empty">${ALL.length?"Ningún estudiante coincide con la búsqueda.":"Todavía no hay estudiantes registrados."}</div>`;
+    $$("#usersList .user-view").forEach(b=>b.addEventListener("click",()=>openManagedUser(b.dataset.id)));
+    $$("#usersList .user-pass").forEach(b=>b.addEventListener("click",()=>resetManagedPassword(b.dataset.id,b.dataset.name)));
+    $$("#usersList .user-delete").forEach(b=>b.addEventListener("click",()=>deleteManagedUser(b.dataset.id,b.dataset.name)));
+    $$("#usersList .user-toggle").forEach(b=>b.addEventListener("click",()=>toggleManagedUser(b.dataset.id,b.dataset.on==="1")));
+  }
+  renderUsers=function(users){ALL=Array.isArray(users)?users:[];stats();paint()};
+  ["#axSearch","#axCareer","#axStatus"].forEach(id=>$(id).addEventListener(id==="#axSearch"?"input":"change",paint));
+
+  // Ficha del estudiante: avatar con iniciales
+  const baseOpen=openManagedUser;
+  openManagedUser=async function(id){
+    const u=ALL.find(x=>String(x.user_id)===String(id)),av=$("#muAvatar");
+    if(av&&u){const n=u.full_name||u.username;av.textContent=initials(n);av.style.setProperty("--h",hue(u.username||n))}
+    return baseOpen.apply(this,arguments);
   };
 })();
 </script>
