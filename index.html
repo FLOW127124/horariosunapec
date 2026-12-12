@@ -792,6 +792,123 @@ dialog::backdrop{background:rgba(8,12,24,.55);backdrop-filter:blur(6px)}
   *,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
 }
+
+/* ===== V10: app con menú lateral, paleta índigo y calendario semanal ===== */
+@media screen{
+:root{
+  --bg:#f6f5fb;--surface:#ffffff;--soft:#f4f2fa;--text:#17142c;--muted:#6b6785;--line:#e9e6f3;
+  --navy:#4f46e5;--navy2:#8b5cf6;--accent:#f59e0b;--info:#4f46e5;--infosoft:#eef0ff;
+  --ring:color-mix(in srgb,#6366f1 35%,transparent)
+}
+html[data-theme="dark"]{
+  --bg:#0b0a12;--surface:#13111d;--soft:#1a1727;--text:#eceaf6;--muted:#9b97b6;--line:#25223a;
+  --navy:#6366f1;--navy2:#a855f7;--accent:#fbbf24;--info:#a5b4fc;--infosoft:#1c1b3a
+}
+body{background:
+  radial-gradient(900px 420px at 85% -120px,color-mix(in srgb,var(--navy2) 16%,transparent),transparent 70%),
+  radial-gradient(700px 380px at 10% -160px,color-mix(in srgb,var(--navy) 14%,transparent),transparent 70%),var(--bg)}
+.btn.primary{background:linear-gradient(135deg,var(--navy),var(--navy2));box-shadow:0 8px 20px -8px color-mix(in srgb,var(--navy) 70%,transparent)}
+html[data-theme="dark"] .btn.primary{background:linear-gradient(135deg,var(--navy),var(--navy2))}
+.btn.primary:hover{filter:brightness(1.08);background:linear-gradient(135deg,var(--navy),var(--navy2))}
+.tabbtn.active,.history-tab.active,.login-tab.active{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff}
+
+/* Portada compacta, alineada a la izquierda */
+.hero{text-align:left;padding:30px 0 18px}
+.hero:before{content:"UNAPEC · PLANIFICADOR ACADÉMICO";display:block;font-size:.72rem;letter-spacing:.16em;font-weight:700;color:var(--navy);margin-bottom:10px}
+html[data-theme="dark"] .hero:before{color:var(--info)}
+.crest,.rule{display:none}
+.hero h1{font-size:clamp(1.9rem,3.2vw,2.8rem);
+  background:linear-gradient(90deg,var(--text) 0%,var(--text) 45%,var(--navy2) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{margin:10px 0 16px;max-width:760px;font-size:.95rem}
+.chips{justify-content:flex-start}
+
+/* Métricas: la primera destacada */
+.metric:first-child{background:linear-gradient(135deg,var(--navy),var(--navy2));border-color:transparent;color:#fff}
+.metric:first-child .label,.metric:first-child .sub{color:rgba(255,255,255,.82)}
+.metric:first-child:after{display:none}
+.metric:after{background:linear-gradient(90deg,var(--navy),var(--navy2))}
+
+/* Tarjetas de clase de la vista lista con el color de la paleta */
+.daylabel small{color:var(--navy);background:color-mix(in srgb,var(--navy) 12%,transparent)}
+
+/* Barra de vista + calendario semanal */
+.schedcol{min-width:0}
+.viewbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px}
+.viewbar h2{margin:0;font-size:1.2rem;font-weight:800;letter-spacing:-.025em}
+.seg{display:inline-flex;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:3px;gap:2px}
+.seg button{border:0;background:transparent;color:var(--muted);padding:7px 13px;border-radius:9px;font-weight:600;font-size:.85rem}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.14)}
+.schedcol[data-view="week"] #schedule{display:none}
+.schedcol[data-view="list"] #weekGrid{display:none}
+#weekGrid{background:var(--surface);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);overflow:auto}
+.wg{display:grid;grid-template-columns:64px repeat(var(--cols),minmax(150px,1fr));min-width:calc(64px + var(--cols) * 150px)}
+.wg-head{position:sticky;top:0;z-index:3;background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line);padding:12px 8px;font-weight:700;font-size:.78rem;letter-spacing:.08em;text-align:center}
+.wg-head small{display:block;color:var(--muted);font-weight:600;letter-spacing:0;font-size:.72rem;margin-top:2px}
+.wg-head.busy small{color:var(--navy)}
+html[data-theme="dark"] .wg-head.busy small{color:var(--info)}
+.wg-times,.wg-col{position:relative;margin:12px 0}
+.wg-times{border-right:1px solid var(--line)}
+.wg-time{position:absolute;right:9px;transform:translateY(-50%);font-size:.68rem;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.wg-col{border-right:1px solid color-mix(in srgb,var(--line) 70%,transparent);
+  background-image:repeating-linear-gradient(to bottom,var(--line) 0 1px,transparent 1px var(--hr))}
+.wg-col:last-child{border-right:0}
+.wg-ev{position:absolute;border-radius:11px;padding:7px 9px;overflow:hidden;font-size:.74rem;line-height:1.25;
+  display:flex;flex-direction:column;gap:2px;
+  background:hsl(var(--h) 92% 95%);color:hsl(var(--h) 55% 24%);border-left:3px solid hsl(var(--h) 70% 52%);
+  box-shadow:0 1px 2px rgba(0,0,0,.06);transition:transform .15s,box-shadow .15s}
+.wg-ev:hover{transform:translateY(-1px);box-shadow:0 10px 24px -8px hsl(var(--h) 60% 40% / .45);z-index:2}
+html[data-theme="dark"] .wg-ev{background:hsl(var(--h) 40% 17%);color:hsl(var(--h) 85% 86%);border-left-color:hsl(var(--h) 75% 62%)}
+.wg-ev b{font-size:.8rem;font-weight:800;letter-spacing:.02em}
+.wg-ev .t{font-weight:700;opacity:.8;font-size:.68rem;font-variant-numeric:tabular-nums}
+.wg-ev .n{font-weight:600}
+.wg-ev .p{opacity:.75;font-size:.68rem}
+.wg-ev.virtual{background-image:repeating-linear-gradient(135deg,transparent 0 9px,hsl(var(--h) 70% 50% / .08) 9px 18px)}
+.wg-ev.possible{outline:2px dashed var(--warn);outline-offset:-2px}
+.wg-ev.clash{box-shadow:0 0 0 2px var(--danger)}
+.wg-empty{padding:48px 20px;text-align:center;color:var(--muted)}
+.wg-legend{display:flex;gap:14px;flex-wrap:wrap;padding:10px 14px;border-top:1px solid var(--line);font-size:.74rem;color:var(--muted);position:sticky;left:0}
+.wg-legend i{display:inline-block;width:14px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px;border:1px solid var(--line)}
+
+/* Escritorio: menú lateral fijo */
+@media (min-width:1101px){
+  body.auth-locked .topbar{display:none}
+  body:not(.auth-locked){padding-left:264px}
+  body:not(.auth-locked) .topbar{position:fixed;top:0;left:0;bottom:0;width:264px;border-bottom:0;border-right:1px solid var(--line);
+    background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(14px);overflow-y:auto}
+  .topbar-in{height:100%;max-width:none;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:26px;padding:22px 14px}
+  .brand{padding:2px 6px;font-size:1.05rem}
+  .brand span{white-space:normal;line-height:1.15}
+  .brandmark{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,var(--navy),var(--navy2))}
+  .actions{flex:1;flex-direction:column;align-items:stretch;flex-wrap:nowrap;justify-content:flex-start;gap:3px}
+  .actions:before{content:"MENÚ";font-size:.68rem;letter-spacing:.16em;font-weight:700;color:var(--muted);padding:0 12px 8px}
+  .actions .lbl{position:static;width:auto;height:auto;overflow:visible;clip:auto}
+  .actions .btn{justify-content:flex-start;gap:12px;padding:10px 12px;border-radius:12px;font-size:.92rem;width:auto;height:auto}
+  #coursesBtn,#historyBtn,#settingsBtn,#shareBtn,#usersBtn{width:auto;height:auto;font-size:.92rem;color:var(--text);padding:10px 12px;justify-content:flex-start}
+  #coursesBtn:hover,#historyBtn:hover,#settingsBtn:hover,#shareBtn:hover,#usersBtn:hover{background:color-mix(in srgb,var(--navy) 10%,transparent);color:var(--navy)}
+  html[data-theme="dark"] #coursesBtn:hover,html[data-theme="dark"] #historyBtn:hover,html[data-theme="dark"] #settingsBtn:hover,html[data-theme="dark"] #shareBtn:hover,html[data-theme="dark"] #usersBtn:hover{color:var(--info)}
+  #settingsBtn{order:1}#coursesBtn{order:2}#historyBtn{order:3}#shareBtn{order:4}#usersBtn{order:5}
+  .print-choice{order:10;margin-top:14px;justify-content:space-between}
+  #printBtn{order:11;justify-content:center}
+  #syncBadge{order:20;margin-top:auto}
+  #userChip{order:21}
+  #themeBtn{order:22;width:auto;height:auto;justify-content:flex-start;padding:10px 12px}
+  #themeBtn:after{content:"Cambiar tema";font-size:.9rem;font-weight:600;color:var(--muted)}
+  #logoutBtn{order:23;justify-content:center}
+  .account-chip,.sync-chip{width:100%;justify-content:flex-start;border-radius:12px;padding:9px 12px;font-size:.8rem}
+  .home-quick-actions{display:none}
+  .sidebar{top:20px}
+  .app{max-width:1440px}
+}
+@media (max-width:680px){
+  .hero{padding:20px 2px 12px!important}
+  .hero:before{font-size:.64rem;margin-bottom:6px}
+  .wg{grid-template-columns:48px repeat(var(--cols),minmax(118px,1fr));min-width:calc(48px + var(--cols) * 118px)}
+  #weekGrid{max-height:none;border-radius:16px}
+  .viewbar h2{font-size:1.05rem}
+}
+}
+@media print{.viewbar,#weekGrid{display:none!important}.schedcol #schedule{display:grid!important}}
 </style>
 </head>
 <body>
@@ -860,7 +977,13 @@ dialog::backdrop{background:rgba(8,12,24,.55);backdrop-filter:blur(6px)}
 <div id="conflictBanner" class="conflict" aria-live="polite"></div>
 
 <div class="dashboard">
-  <section id="schedule" class="schedule" aria-label="Horario por días"></section>
+  <div class="schedcol" data-view="week">
+    <div class="viewbar"><h2>Tu semana</h2>
+      <div class="seg" role="group" aria-label="Vista del horario"><button type="button" data-view="week" aria-pressed="true">🗓️ Semana</button><button type="button" data-view="list" aria-pressed="false">☰ Lista</button></div>
+    </div>
+    <section id="weekGrid" aria-label="Calendario semanal"></section>
+    <section id="schedule" class="schedule" aria-label="Horario por días"></section>
+  </div>
   <aside class="sidebar">
     <section class="panel">
       <div class="panelhead">📋 <h2>Resumen</h2></div>
@@ -876,7 +999,7 @@ dialog::backdrop{background:rgba(8,12,24,.55);backdrop-filter:blur(6px)}
     </section>
   </aside>
 </div>
-<div class="footer">UNAPEC • V9 • NRC + Sección • Códigos de horario • Pénsum oficial • Supabase</div>
+<div class="footer">UNAPEC • V10 • NRC + Sección • Códigos de horario • Pénsum oficial • Supabase</div>
 </main>
 
 <!-- ACCOUNT LOGIN -->
@@ -2774,6 +2897,40 @@ $("#importBackupBtn").addEventListener("click",()=>$("#importBackupFile").click(
 $("#importBackupFile").addEventListener("change",e=>{const f=e.target.files?.[0];if(f)importBackupFile(f);e.target.value=""});
 
 populateHistoryPensum();initTheme();renderPeriod();render();renderPensum();renderQuickFinder();loadCostInputs();loadAcademicPeriodInputs();initMultiUser();
+</script>
+<script>
+/* V10: calendario semanal. Se engancha después de render() sin cambiar la lógica original. */
+(()=>{
+  const KEY="horario_view_v10",H=60;
+  const col=document.querySelector(".schedcol"),grid=document.getElementById("weekGrid");
+  const pick=v=>{col.dataset.view=v;col.querySelectorAll(".seg button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.view===v)));localStorage.setItem(KEY,v)};
+  col.querySelectorAll(".seg button").forEach(b=>b.addEventListener("click",()=>pick(b.dataset.view)));
+  pick(localStorage.getItem(KEY)||(matchMedia("(max-width:680px)").matches?"list":"week"));
+  const hue=s=>{let h=7;for(const c of String(s))h=(h*31+c.charCodeAt(0))%360;return h};
+  const hourLabel=m=>fmt(String(Math.floor(m/60)).padStart(2,"0")+":00").replace(":00","");
+  function week(){
+    const items=(Array.isArray(data)?data:[]).filter(x=>x&&DAYS.includes(x.day)&&/^\d{1,2}:\d{2}$/.test(x.start||"")&&/^\d{1,2}:\d{2}$/.test(x.end||"")&&mins(x.end)>mins(x.start));
+    if(!items.length){grid.innerHTML='<div class="wg-empty">🗓️ Aún no hay clases. Usa <b>Planificar horario</b> para agregarlas.</div>';return}
+    const days=DAYS.filter((d,i)=>i<5||items.some(x=>x.day===d));
+    const lo=Math.floor(Math.min(...items.map(x=>mins(x.start)))/60)*60,hi=Math.ceil(Math.max(...items.map(x=>mins(x.end)))/60)*60,height=(hi-lo)/60*H;
+    let times="";for(let m=lo;m<=hi;m+=60)times+=`<div class="wg-time" style="top:${(m-lo)/60*H}px">${hourLabel(m)}</div>`;
+    const heads=days.map(d=>{const c=items.filter(x=>x.day===d).length;return `<div class="wg-head${c?" busy":""}">${d.toUpperCase()}<small>${c?c+(c===1?" clase":" clases"):"Libre"}</small></div>`}).join("");
+    const cols=days.map(d=>{
+      const ev=items.filter(x=>x.day===d).sort((a,b)=>mins(a.start)-mins(b.start)),lanes=[];
+      const placed=ev.map(x=>{const s=mins(x.start),e=mins(x.end);let l=lanes.findIndex(end=>end<=s);if(l<0){l=lanes.length;lanes.push(e)}else lanes[l]=e;return{x,s,e,l}});
+      const n=Math.max(lanes.length,1); // shortcut: el ancho se divide por los carriles del día completo, no por grupo de choque
+      return `<div class="wg-col" style="height:${height}px">${placed.map(({x,s,e,l})=>{
+        const clash=placed.some(o=>o.x!==x&&o.s<e&&s<o.e),cls=[x.modality==="Virtual"?"virtual":"",x.possible?"possible":"",clash?"clash":""].join(" ");
+        return `<div class="wg-ev ${cls}" style="--h:${hue(x.code)};top:${(s-lo)/60*H+2}px;height:${(e-s)/60*H-4}px;left:calc(${l/n*100}% + 4px);width:calc(${100/n}% - 8px)" title="${esc(`${x.code} — ${x.name}\n${fmt(x.start)} – ${fmt(x.end)}\n${x.professor||""}`)}">
+          <span class="t">${fmt(x.start)} – ${fmt(x.end)}</span><b>${esc(x.code)}</b><span class="n">${esc(x.name)}</span>
+          <span class="p">${x.modality==="Virtual"?"💻 Virtual":"📍 "+esc(x.place||"Presencial")}</span></div>`}).join("")}</div>`}).join("");
+    grid.innerHTML=`<div class="wg" style="--cols:${days.length};--hr:${H}px"><div class="wg-head"></div>${heads}<div class="wg-times" style="height:${height}px">${times}</div>${cols}</div>
+      <div class="wg-legend"><span><i style="background:hsl(220 92% 95%)"></i>Presencial</span><span><i style="background:repeating-linear-gradient(135deg,#eef 0 3px,#ccd 3px 6px)"></i>Virtual</span><span><i style="outline:2px dashed var(--warn);outline-offset:-2px"></i>Posible cambio</span><span><i style="box-shadow:0 0 0 2px var(--danger)"></i>Choque</span></div>`;
+  }
+  const base=render;
+  render=function(){const r=base.apply(this,arguments);try{week()}catch(e){console.error("Vista semanal:",e)}return r};
+  try{week()}catch(e){console.error("Vista semanal:",e)}
+})();
 </script>
 </body>
 </html>
