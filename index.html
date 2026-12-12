@@ -1,0 +1,2584 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="theme-color" content="#071a34">
+<title>Mi Horario Universitario — UNAPEC V7.1 Multiusuario</title>
+<style>
+:root{
+  color-scheme:light;
+  --bg:#f3f6fb;--surface:#fff;--soft:#f8fbff;--text:#0b1d36;--muted:#66758b;--line:#dce5ef;
+  --navy:#071a34;--navy2:#0c3568;--accent:#d4a72c;--ok:#18864b;--oksoft:#eaf8f0;
+  --purple:#7652c8;--purplesoft:#f1edff;--warn:#c97700;--warnsoft:#fff3d7;
+  --danger:#bd3544;--dangersoft:#ffebee;--info:#2563eb;--infosoft:#eaf1ff;
+  --shadow:0 16px 48px rgba(7,26,52,.09);--radius:24px
+}
+html[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#07111f;--surface:#0d1a2b;--soft:#101f33;--text:#edf4ff;--muted:#9aacbf;--line:#223953;
+  --navy:#102c50;--navy2:#174374;--accent:#e4b93f;--ok:#48c77f;--oksoft:#102d20;
+  --purple:#a990ef;--purplesoft:#241c3b;--warn:#f3b34f;--warnsoft:#332612;
+  --danger:#ff7b89;--dangersoft:#35191e;--info:#72a2ff;--infosoft:#142849;
+  --shadow:0 18px 55px rgba(0,0,0,.28)
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;min-height:100vh;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  background:radial-gradient(circle at 0 0,color-mix(in srgb,var(--navy2) 16%,transparent),transparent 28%),
+  radial-gradient(circle at 100% 10%,color-mix(in srgb,var(--accent) 12%,transparent),transparent 25%),var(--bg);
+  color:var(--text);transition:.25s
+}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+.topbar{
+  position:sticky;top:0;z-index:30;border-bottom:1px solid var(--line);
+  background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(18px)
+}
+.topbar-in{
+  max-width:1540px;margin:auto;padding:13px 22px;display:flex;align-items:center;justify-content:space-between;gap:12px
+}
+.brand{display:flex;align-items:center;gap:11px;font-weight:900}
+.brandmark{
+  width:42px;height:42px;border-radius:14px;display:grid;place-items:center;color:#fff;
+  background:linear-gradient(145deg,var(--navy),var(--navy2));box-shadow:var(--shadow)
+}
+.actions{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+.btn{
+  border:1px solid var(--line);border-radius:13px;padding:10px 14px;background:var(--surface);color:var(--text);
+  font-weight:800;display:inline-flex;align-items:center;gap:8px;transition:.18s
+}
+.btn:hover{transform:translateY(-1px)}
+.btn.primary{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;border-color:transparent}
+.btn.danger{background:var(--dangersoft);color:var(--danger)}
+.btn.small{padding:8px 10px;font-size:.85rem}
+.iconbtn{width:42px;height:42px;padding:0;justify-content:center}
+.app{max-width:1540px;margin:auto;padding:0 22px 60px}
+.hero{text-align:center;padding:38px 0 24px}
+.crest{
+  width:68px;height:68px;border:1px solid var(--line);border-radius:22px;background:var(--surface);
+  display:grid;place-items:center;margin:0 auto 14px;box-shadow:var(--shadow);font-size:31px
+}
+.hero h1{margin:0;font-size:clamp(2.1rem,5vw,4.7rem);line-height:.98;letter-spacing:-.045em}
+.hero p{max-width:850px;margin:14px auto 0;color:var(--muted);font-size:1.04rem}
+.rule{width:155px;height:4px;border-radius:999px;background:linear-gradient(90deg,transparent,var(--accent),transparent);margin:20px auto}
+.chips{display:flex;gap:9px;justify-content:center;flex-wrap:wrap}
+.chip{
+  border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:999px;
+  padding:8px 11px;font-size:.82rem;font-weight:800
+}
+.metrics{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px
+}
+.metric{
+  background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px;
+  box-shadow:0 8px 24px rgba(7,26,52,.04)
+}
+.metric .label{font-size:.8rem;color:var(--muted);font-weight:800}
+.metric .value{font-size:1.65rem;font-weight:950;margin-top:5px}
+.metric .sub{font-size:.76rem;color:var(--muted);margin-top:3px}
+.dashboard{display:grid;grid-template-columns:minmax(0,1fr) 370px;gap:22px;align-items:start}
+.schedule{display:grid;gap:15px}
+.day{
+  display:grid;grid-template-columns:142px minmax(0,1fr);background:var(--surface);border:1px solid var(--line);
+  border-radius:var(--radius);overflow:hidden;box-shadow:0 8px 24px rgba(7,26,52,.05)
+}
+.daylabel{
+  background:linear-gradient(155deg,var(--navy),var(--navy2));color:#fff;padding:22px 15px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px
+}
+.daylabel strong{font-size:1.02rem;letter-spacing:.03em}
+.daylabel small{opacity:.8}
+.classes{padding:14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.cardx{
+  position:relative;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:17px;
+  min-height:162px;overflow:hidden;transition:.18s
+}
+.cardx:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+.cardx:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--ok)}
+.cardx.virtual:before{background:var(--purple)}
+.cardx.warning{background:linear-gradient(180deg,var(--surface),var(--warnsoft));border-color:color-mix(in srgb,var(--warn) 38%,var(--line))}
+.cardx.warning:before{background:var(--warn)}
+.time{color:var(--ok);font-weight:900;font-size:.9rem;margin-bottom:9px}
+.virtual .time{color:var(--purple)}
+.warning .time{color:var(--warn)}
+.code{font-weight:950}
+.name{font-weight:850;margin:3px 0 9px;line-height:1.25}
+.meta{display:grid;gap:5px;color:var(--muted);font-size:.84rem}
+.meta b{color:var(--text)}
+.course-top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.credit-pill{
+  flex:0 0 auto;border:1px solid var(--line);background:var(--soft);border-radius:999px;
+  padding:4px 8px;font-size:.72rem;font-weight:900;color:var(--text)
+}
+.gap{
+  margin-top:10px;border-top:1px dashed var(--line);padding-top:8px;color:var(--info);font-size:.78rem;font-weight:850
+}
+.gap.last{color:var(--muted)}
+.gap.conflict{color:var(--danger)}
+.badge{
+  width:max-content;max-width:100%;margin-top:9px;border-radius:999px;padding:6px 9px;
+  font-weight:900;font-size:.73rem;border:1px solid var(--line)
+}
+.badge.warn{background:var(--warnsoft);color:var(--warn)}
+.badge.virtual{background:var(--purplesoft);color:var(--purple)}
+.free .classes{display:flex;align-items:center;justify-content:center;min-height:82px;color:var(--muted);font-weight:900}
+.free .daylabel{padding-block:16px}
+.sidebar{display:grid;gap:16px;position:sticky;top:82px}
+.panel{border:1px solid var(--line);background:var(--surface);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow)}
+.panelhead{background:linear-gradient(145deg,var(--navy),var(--navy2));color:#fff;padding:19px 20px;display:flex;gap:11px;align-items:center}
+.panelhead h2{margin:0;font-size:1.15rem}
+.summary{padding:13px 18px 17px}
+.sumrow{display:flex;align-items:center;gap:11px;padding:12px 0;border-bottom:1px dashed var(--line)}
+.sumrow:last-child{border-bottom:0}
+.sumicon{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--soft);flex:0 0 auto}
+.costbody{padding:17px 18px}
+.cost-total{font-size:2rem;font-weight:950;margin:4px 0 13px}
+.costline{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:.88rem}
+.costline:last-child{border-bottom:0}
+.costnote{margin-top:12px;font-size:.74rem;line-height:1.45;color:var(--muted)}
+.warningpanel{border-color:color-mix(in srgb,var(--warn) 45%,var(--line))}
+.warningpanel .panelhead{background:linear-gradient(135deg,#d89a21,#f1c45a);color:#162c4c}
+.warningbody{padding:20px;background:linear-gradient(180deg,var(--surface),var(--warnsoft))}
+.warningbody h3{margin:0 0 4px}
+.warningbody p{margin:0 0 14px;color:var(--muted)}
+.status{margin-top:13px;font-weight:900;color:var(--warn)}
+.conflict{
+  display:none;margin-bottom:16px;border:1px solid color-mix(in srgb,var(--danger) 35%,var(--line));
+  background:var(--dangersoft);color:var(--danger);border-radius:16px;padding:12px 14px;font-weight:800
+}
+.conflict.show{display:block}
+.print-choice{display:flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--surface);border-radius:13px;padding:5px 7px 5px 10px}
+.print-choice label{font-size:.78rem;color:var(--muted);font-weight:800;white-space:nowrap}
+.print-choice select{border:0;outline:none;background:transparent;color:var(--text);font-weight:850;padding:4px 20px 4px 2px;cursor:pointer}
+dialog{
+  width:min(1040px,calc(100% - 24px));max-height:90vh;border:1px solid var(--line);border-radius:24px;padding:0;
+  background:var(--surface);color:var(--text);box-shadow:0 30px 100px rgba(0,0,0,.35)
+}
+dialog::backdrop{background:rgba(2,8,18,.62);backdrop-filter:blur(5px)}
+.dlghead{padding:19px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px}
+.dlghead h2{margin:0;font-size:1.2rem}
+.dlgbody{padding:20px}
+.dlgactions{padding:16px 20px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+.auth{max-width:420px;margin:auto;text-align:center}
+.lock{width:66px;height:66px;border-radius:22px;margin:0 auto 15px;display:grid;place-items:center;background:var(--soft);font-size:30px;border:1px solid var(--line)}
+.field{display:grid;gap:6px;text-align:left}
+.field label{font-size:.84rem;font-weight:800;color:var(--muted)}
+.input,.select,.textarea{
+  width:100%;border:1px solid var(--line);border-radius:13px;padding:11px 12px;background:var(--soft);color:var(--text);outline:none
+}
+.textarea{min-height:82px;resize:vertical}
+.input:focus,.select:focus,.textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent)}
+.authmsg{min-height:20px;margin-top:9px;font-size:.86rem;color:var(--danger);font-weight:800}
+.security{margin-top:14px;border:1px solid var(--line);background:var(--soft);border-radius:14px;padding:11px 12px;color:var(--muted);font-size:.82rem;line-height:1.45}
+.tabbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.tabbtn{border:1px solid var(--line);background:var(--soft);color:var(--muted);border-radius:999px;padding:8px 11px;font-weight:850}
+.tabbtn.active{background:var(--navy);color:#fff;border-color:transparent}
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.toolbar p{margin:0;color:var(--muted);font-size:.9rem}
+.editor{display:grid;gap:10px;max-height:54vh;overflow:auto;padding-right:4px}
+.erow{
+  border:1px solid var(--line);border-radius:16px;padding:13px;display:grid;
+  grid-template-columns:minmax(180px,1.2fr) 1fr auto;gap:12px;align-items:center;background:var(--soft)
+}
+.etitle{font-weight:900}
+.esub{color:var(--muted);font-size:.83rem;margin-top:3px}
+.mbadges{display:flex;gap:6px;flex-wrap:wrap}
+.mbadge{font-size:.74rem;padding:5px 8px;border:1px solid var(--line);border-radius:999px;color:var(--muted);background:var(--surface)}
+.rowactions{display:flex;gap:7px;flex-wrap:wrap}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.full{grid-column:1/-1}
+.check{display:flex;align-items:center;gap:9px;padding:10px 0}
+.check input{width:18px;height:18px}
+.pensum-controls{display:grid;grid-template-columns:1fr 220px;gap:10px;margin-bottom:13px}
+.pensum-list{display:grid;gap:9px;max-height:55vh;overflow:auto;padding-right:4px}
+.pcourse{
+  border:1px solid var(--line);border-radius:15px;padding:12px;background:var(--soft);
+  display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center
+}
+.pcourse-title{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:900}
+.pcourse-name{margin-top:4px}
+.pcourse-meta{margin-top:5px;color:var(--muted);font-size:.79rem}
+.source-note{
+  margin-top:13px;border:1px solid var(--line);background:var(--soft);border-radius:14px;
+  padding:11px 12px;color:var(--muted);font-size:.78rem;line-height:1.45
+}
+.cost-settings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.cost-preview{margin-top:15px;border:1px solid var(--line);border-radius:16px;padding:14px;background:var(--soft)}
+.history-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.hstat{border:1px solid var(--line);background:var(--soft);border-radius:16px;padding:13px}
+.hstat small{color:var(--muted);font-weight:800}
+.hstat strong{display:block;font-size:1.35rem;margin-top:4px}
+.history-list{display:grid;gap:9px;max-height:50vh;overflow:auto;padding-right:4px}
+.history-row{
+  border:1px solid var(--line);border-radius:15px;padding:12px;background:var(--soft);
+  display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center
+}
+.grade{font-size:1.25rem;font-weight:950}
+
+/* ===== UPDATE V4: expediente, índice, horarios anteriores y cloud sync ===== */
+.history-stats.v4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.history-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}
+.history-tab{border:1px solid var(--line);background:var(--soft);color:var(--muted);border-radius:999px;padding:8px 11px;font-weight:850}
+.history-tab.active{background:var(--navy);color:#fff;border-color:transparent}
+.history-pane.hidden{display:none!important}
+.index-hero{display:grid;grid-template-columns:1.15fr .85fr;gap:12px;margin-bottom:14px}
+.index-box{border:1px solid var(--line);background:var(--soft);border-radius:18px;padding:16px}
+.index-number{font-size:2.7rem;font-weight:950;letter-spacing:-.04em}
+.index-label{font-weight:900;margin-top:3px}
+.index-sub{font-size:.8rem;color:var(--muted);margin-top:4px;line-height:1.4}
+.level-pill{display:inline-flex;align-items:center;gap:7px;margin-top:10px;padding:7px 10px;border-radius:999px;border:1px solid var(--line);font-size:.78rem;font-weight:900;background:var(--surface)}
+.level-critical{color:var(--danger);background:var(--dangersoft)}
+.level-warning{color:var(--warn);background:var(--warnsoft)}
+.level-ok{color:var(--ok);background:var(--oksoft)}
+.level-honor{color:var(--purple);background:var(--purplesoft)}
+.progress-wrap{margin-top:12px}
+.progress-track{height:10px;border-radius:999px;background:var(--line);overflow:hidden}
+.progress-bar{height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--navy2),var(--accent))}
+.progress-meta{display:flex;justify-content:space-between;gap:10px;margin-top:6px;color:var(--muted);font-size:.77rem}
+.insight-list{display:grid;gap:8px;margin-top:12px}
+.insight{border:1px solid var(--line);border-radius:13px;padding:10px 11px;background:var(--surface);font-size:.84rem;line-height:1.4}
+.term-index-list{display:grid;gap:9px}
+.term-index-row{border:1px solid var(--line);border-radius:15px;padding:12px;background:var(--soft);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center}
+.term-index-value{font-size:1.3rem;font-weight:950}
+.archive-list{display:grid;gap:11px}
+.archive-card{border:1px solid var(--line);border-radius:17px;background:var(--soft);padding:14px}
+.archive-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.archive-title{font-weight:950}
+.archive-meta{color:var(--muted);font-size:.82rem;margin-top:4px}
+.archive-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:11px}
+.archive-preview{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px}
+.archive-day{margin-bottom:8px}
+.archive-day b{display:block;margin-bottom:4px}
+.archive-slot{font-size:.8rem;color:var(--muted);padding:2px 0}
+.cloud-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.cloud-status{border:1px solid var(--line);border-radius:15px;background:var(--soft);padding:12px;margin-bottom:13px}
+.cloud-status strong{display:block;margin-bottom:4px}
+.sync-good{color:var(--ok)}.sync-bad{color:var(--danger)}.sync-warn{color:var(--warn)}
+.sync-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.tech-details{margin-top:14px;border:1px solid var(--line);border-radius:14px;background:var(--soft);padding:11px}
+.tech-details summary{cursor:pointer;font-weight:900}
+.tech-details pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.72rem;line-height:1.4;color:var(--muted)}
+.notice{border:1px solid var(--line);border-radius:14px;padding:11px 12px;background:var(--soft);font-size:.8rem;color:var(--muted);line-height:1.45}
+.honor-scale{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.honor-item{border:1px solid var(--line);border-radius:13px;padding:10px;background:var(--surface);text-align:center}
+.honor-item b{display:block}
+.honor-item span{font-size:.76rem;color:var(--muted)}
+.grade-points{font-size:.76rem;color:var(--muted);margin-top:4px}
+@media(max-width:760px){
+  .history-stats.v4{grid-template-columns:1fr 1fr}
+  .index-hero,.cloud-grid{grid-template-columns:1fr}
+  .honor-scale{grid-template-columns:1fr}
+  .term-index-row{grid-template-columns:1fr}
+}
+
+
+/* ===== UPDATE V6: período académico + buscador rápido ===== */
+.period-strip{
+  display:grid;grid-template-columns:minmax(0,1.3fr) repeat(2,minmax(150px,.7fr)) auto;
+  gap:10px;align-items:end;margin-bottom:14px;padding:14px;border:1px solid var(--line);
+  border-radius:17px;background:var(--soft)
+}
+.period-strip .period-title{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.period-strip .period-title b{font-size:.95rem}
+.period-strip .period-title span{font-size:.78rem;color:var(--muted)}
+.quick-finder{
+  border:1px solid var(--line);background:var(--soft);border-radius:18px;padding:14px;margin-bottom:14px
+}
+.quick-finder-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.quick-finder-head b{font-size:.95rem}
+.quick-finder-head span{font-size:.78rem;color:var(--muted)}
+.quick-search-grid{display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:10px}
+.quick-results{display:grid;gap:8px;margin-top:10px;max-height:310px;overflow:auto;padding-right:3px}
+.quick-item{
+  border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:11px 12px;
+  display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center
+}
+.quick-item-main{min-width:0}
+.quick-item-title{font-weight:900;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.quick-item-name{margin-top:3px}
+.quick-item-meta{font-size:.77rem;color:var(--muted);margin-top:4px}
+.quick-empty{padding:14px;text-align:center;color:var(--muted);font-size:.85rem}
+.period-chip{
+  border-color:color-mix(in srgb,var(--accent) 40%,var(--line))!important;
+  background:color-mix(in srgb,var(--accent) 10%,var(--surface))!important;
+  color:var(--text)!important
+}
+.search-highlight{background:color-mix(in srgb,var(--accent) 28%,transparent);border-radius:4px;padding:0 1px}
+@media(max-width:760px){
+  .period-strip{grid-template-columns:1fr 1fr}
+  .period-strip .field:first-of-type{grid-column:1/-1}
+  .period-strip .btn{grid-column:1/-1;justify-content:center}
+  .quick-search-grid{grid-template-columns:1fr}
+}
+
+
+/* ===== UPDATE V7: multiusuario + sincronización total ===== */
+body.auth-locked .app{display:none}
+body.auth-locked .actions .requires-user{display:none!important}
+.account-chip,.sync-chip{
+  border:1px solid var(--line);background:var(--surface);border-radius:999px;
+  padding:8px 11px;font-size:.78rem;font-weight:850;display:inline-flex;align-items:center;gap:7px
+}
+.sync-chip.syncing{color:var(--warn);background:var(--warnsoft)}
+.sync-chip.synced{color:var(--ok);background:var(--oksoft)}
+.sync-chip.error{color:var(--danger);background:var(--dangersoft)}
+.owner-only.hidden,.user-only.hidden{display:none!important}
+.login-shell{max-width:470px;margin:auto}
+.login-logo{
+  width:72px;height:72px;border-radius:23px;display:grid;place-items:center;margin:0 auto 16px;
+  background:linear-gradient(145deg,var(--navy),var(--navy2));color:#fff;font-size:32px
+}
+.login-title{text-align:center;margin:0 0 6px}
+.login-sub{text-align:center;color:var(--muted);margin:0 0 18px;line-height:1.45}
+.login-tabs{display:flex;gap:7px;margin-bottom:15px}
+.login-tab{flex:1;border:1px solid var(--line);background:var(--soft);color:var(--muted);border-radius:12px;padding:9px;font-weight:850}
+.login-tab.active{background:var(--navy);color:#fff;border-color:transparent}
+.login-pane.hidden{display:none!important}
+.login-status{min-height:22px;margin-top:9px;font-size:.84rem;font-weight:800;color:var(--muted)}
+.login-status.bad{color:var(--danger)}.login-status.good{color:var(--ok)}.login-status.warn{color:var(--warn)}
+.user-manager-grid{display:grid;grid-template-columns:350px minmax(0,1fr);gap:16px}
+.user-create{
+  border:1px solid var(--line);background:var(--soft);border-radius:18px;padding:15px;align-self:start
+}
+.user-list{display:grid;gap:9px;max-height:58vh;overflow:auto;padding-right:3px}
+.user-row{
+  border:1px solid var(--line);background:var(--soft);border-radius:16px;padding:13px;
+  display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center
+}
+.user-title{font-weight:950;display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.user-sub{font-size:.8rem;color:var(--muted);margin-top:4px}
+.user-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.role-badge{font-size:.7rem;padding:4px 7px;border-radius:999px;border:1px solid var(--line);background:var(--surface)}
+.role-owner{color:var(--purple);background:var(--purplesoft)}
+.role-disabled{color:var(--danger);background:var(--dangersoft)}
+.backend-banner{
+  border:1px solid var(--line);border-radius:15px;background:var(--soft);padding:11px 12px;
+  margin-bottom:13px;font-size:.82rem;line-height:1.45
+}
+.backend-banner.good{border-color:color-mix(in srgb,var(--ok) 35%,var(--line));background:var(--oksoft)}
+.backend-banner.bad{border-color:color-mix(in srgb,var(--danger) 35%,var(--line));background:var(--dangersoft)}
+.sync-detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.sync-detail{border:1px solid var(--line);border-radius:14px;padding:11px;background:var(--soft)}
+.sync-detail small{display:block;color:var(--muted);font-weight:800}
+.sync-detail b{display:block;margin-top:4px}
+.reauth-note{font-size:.8rem;color:var(--muted);line-height:1.45;margin-top:12px}
+@media(max-width:900px){.user-manager-grid{grid-template-columns:1fr}}
+@media(max-width:760px){
+  .account-chip,.sync-chip{width:100%;justify-content:center}
+  .sync-detail-grid{grid-template-columns:1fr}
+  .user-row{grid-template-columns:1fr}.user-actions{justify-content:flex-start}
+}
+@media print{.account-chip,.sync-chip{display:none!important}}
+
+
+/* ===== UPDATE V8.2: administración total + responsive automático ===== */
+.home-quick-actions{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 18px
+}
+.home-action{
+  border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:18px;
+  padding:14px 15px;display:flex;align-items:center;gap:12px;text-align:left;box-shadow:0 7px 22px rgba(7,26,52,.04);
+  transition:.18s ease
+}
+.home-action:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+.home-action-icon{
+  width:43px;height:43px;flex:0 0 auto;border-radius:14px;background:var(--soft);display:grid;place-items:center;font-size:20px
+}
+.home-action b{display:block}
+.home-action small{display:block;color:var(--muted);margin-top:3px;line-height:1.25}
+.mobile-nav{display:none}
+
+/* Tablet: cambia automáticamente sin configuración del usuario */
+@media (max-width:900px){
+  .home-quick-actions{grid-template-columns:1fr 1fr}
+  .home-quick-actions .home-action:last-child{grid-column:auto}
+  dialog{width:min(96vw,900px)}
+}
+
+/* Teléfonos */
+@media (max-width:680px){
+  html{scroll-padding-bottom:88px}
+  body{padding-bottom:calc(74px + env(safe-area-inset-bottom))}
+  .topbar{position:sticky;top:0}
+  .topbar-in{padding:9px 11px!important;display:grid!important;grid-template-columns:1fr auto!important;align-items:center!important}
+  .brand{font-size:.92rem;min-width:0}
+  .brandmark{width:37px;height:37px;border-radius:12px}
+  .actions{
+    width:auto!important;display:flex!important;align-items:center!important;justify-content:flex-end!important;
+    gap:6px!important;flex-wrap:wrap!important
+  }
+  .actions > .btn:not(#themeBtn):not(#logoutBtn):not(#usersBtn),
+  .actions > .print-choice{display:none!important}
+  .actions #themeBtn{display:none!important}
+  .actions #usersBtn{display:none!important}
+  .actions #logoutBtn{padding:8px 10px!important;font-size:.78rem!important;flex:0 0 auto!important}
+  .account-chip,.sync-chip{
+    width:auto!important;max-width:150px;padding:6px 8px!important;font-size:.68rem!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap
+  }
+
+  .app{padding:0 10px 28px!important}
+  .hero{padding:22px 0 16px!important}
+  .crest{width:54px;height:54px;border-radius:17px;font-size:25px;margin-bottom:10px}
+  .hero h1{font-size:clamp(1.75rem,9vw,2.5rem)!important;line-height:1.02}
+  .hero p{font-size:.88rem!important;line-height:1.45;padding:0 4px}
+  .rule{margin:13px auto}
+  .chips{
+    justify-content:flex-start!important;overflow-x:auto;flex-wrap:nowrap!important;padding:2px 1px 7px;
+    scrollbar-width:none
+  }
+  .chips::-webkit-scrollbar{display:none}
+  .chip{white-space:nowrap;flex:0 0 auto}
+
+  .home-quick-actions{grid-template-columns:1fr!important;gap:8px;margin-bottom:12px}
+  .home-quick-actions .home-action:last-child{grid-column:auto}
+  .home-action{padding:12px;border-radius:15px}
+  .home-action-icon{width:39px;height:39px;border-radius:12px}
+
+  .metrics{grid-template-columns:1fr 1fr!important;gap:8px!important}
+  .metric{padding:11px!important;border-radius:15px}
+  .metric .label{font-size:.67rem!important}
+  .metric .value{font-size:1.32rem!important}
+  .metric .sub{font-size:.66rem!important}
+
+  .dashboard{display:block!important}
+  .schedule{gap:10px!important}
+  .day{grid-template-columns:1fr!important;border-radius:18px}
+  .daylabel{
+    flex-direction:row!important;justify-content:space-between!important;align-items:center!important;
+    padding:10px 13px!important;text-align:left!important
+  }
+  .daylabel strong{font-size:.88rem!important}
+  .classes{grid-template-columns:1fr!important;padding:8px!important;gap:8px!important}
+  .cardx{padding:13px!important;min-height:0!important;border-radius:15px}
+  .course-top{gap:6px}
+  .name{font-size:.9rem}
+  .meta{font-size:.78rem}
+  .gap{font-size:.73rem}
+
+  .sidebar{grid-template-columns:1fr!important;position:static!important;margin-top:11px}
+  .panel{border-radius:18px}
+  .panelhead{padding:13px 14px}
+  .panelhead h2{font-size:1rem}
+
+  dialog{
+    width:100vw!important;max-width:none!important;height:100dvh!important;max-height:100dvh!important;
+    margin:0!important;border:0!important;border-radius:0!important
+  }
+  dialog::backdrop{background:rgba(2,8,18,.78)}
+  .dlghead{
+    position:sticky;top:0;z-index:4;background:var(--surface);padding:12px 13px!important;
+    padding-top:calc(12px + env(safe-area-inset-top))!important
+  }
+  .dlgbody{padding:13px!important;padding-bottom:calc(94px + env(safe-area-inset-bottom))!important}
+  .dlgactions{
+    position:fixed!important;left:0;right:0;bottom:0;z-index:6;background:var(--surface);
+    border-top:1px solid var(--line);padding:9px 10px!important;padding-bottom:calc(9px + env(safe-area-inset-bottom))!important
+  }
+  .dlgactions .btn{flex:1;justify-content:center}
+  .login-shell{max-width:none}
+  .login-logo{width:60px;height:60px;border-radius:19px;font-size:27px}
+  .login-sub{font-size:.86rem}
+  .input,.select,.textarea{font-size:16px!important} /* evita zoom automático de iOS */
+  .grid,.cost-settings,.cloud-grid,.sync-detail-grid,.history-stats.v4,.index-hero,.honor-scale{grid-template-columns:1fr!important}
+  .period-strip{grid-template-columns:1fr!important;padding:11px}
+  .period-strip .period-title{display:block}
+  .period-strip .period-title span{display:block;margin-top:4px}
+  .quick-search-grid,.pensum-controls{grid-template-columns:1fr!important}
+  .quick-item,.pcourse,.history-row,.user-row,.term-index-row{grid-template-columns:1fr!important}
+  .quick-item .btn,.pcourse .btn{width:100%;justify-content:center}
+  .history-tabs{
+    flex-wrap:nowrap!important;overflow-x:auto!important;padding-bottom:7px;scrollbar-width:none
+  }
+  .history-tabs::-webkit-scrollbar{display:none}
+  .history-tab{white-space:nowrap;flex:0 0 auto}
+  .history-list,.archive-list,.term-index-list{max-height:none!important;overflow:visible!important}
+  .editor{max-height:none!important;overflow:visible!important}
+  .erow{grid-template-columns:1fr!important}
+  .rowactions{width:100%}
+  .rowactions .btn{flex:1;justify-content:center}
+  .archive-head{display:block}
+  .archive-actions .btn{flex:1;justify-content:center}
+  .user-manager-grid{grid-template-columns:1fr!important}
+  .user-list{max-height:none!important;overflow:visible!important}
+  .print-choice{max-width:100%}
+
+  .mobile-nav{
+    position:fixed;left:8px;right:8px;bottom:calc(7px + env(safe-area-inset-bottom));z-index:80;
+    display:flex;align-items:stretch;justify-content:space-around;gap:4px;
+    background:color-mix(in srgb,var(--surface) 94%,transparent);border:1px solid var(--line);
+    border-radius:19px;padding:6px;box-shadow:0 14px 45px rgba(0,0,0,.25);backdrop-filter:blur(18px)
+  }
+  body.auth-locked .mobile-nav{display:none!important}
+  .mobile-nav button{
+    border:0;background:transparent;color:var(--muted);border-radius:13px;min-width:0;flex:1;
+    padding:7px 4px;display:grid;place-items:center;gap:2px;font-weight:800
+  }
+  .mobile-nav button:active{background:var(--soft);color:var(--text)}
+  .mobile-nav button span{font-size:18px;line-height:1}
+  .mobile-nav button small{font-size:.6rem;white-space:nowrap}
+  .mobile-nav .owner-only.hidden{display:none!important}
+  .mobile-nav .owner-only:not(.hidden){display:grid!important}
+
+  .footer{font-size:.7rem;margin-top:18px}
+}
+
+/* Teléfonos muy estrechos */
+@media (max-width:390px){
+  .metrics{grid-template-columns:1fr!important}
+  .account-chip{max-width:110px}
+  .sync-chip{display:none!important}
+  .mobile-nav button small{font-size:.55rem}
+}
+
+
+.mu-pane.hidden{display:none!important}
+.managed-tabs{margin-top:0}
+@media(max-width:680px){
+  .managed-tabs{flex-wrap:nowrap!important;overflow-x:auto!important;scrollbar-width:none}
+  .managed-tabs::-webkit-scrollbar{display:none}
+  .managed-tabs .tabbtn{white-space:nowrap;flex:0 0 auto}
+}
+
+/* ===== UPDATE V8.4: códigos de horario + validación oficial ===== */
+.share-code-box{margin-top:14px;border:1px solid color-mix(in srgb,var(--ok) 40%,var(--line));background:var(--oksoft);border-radius:18px;padding:16px;text-align:center}
+.share-code-box small{display:block;color:var(--muted);font-weight:900}.share-code-box strong{display:block;font-size:clamp(1.7rem,5vw,2.5rem);letter-spacing:.08em;margin:7px 0;color:var(--text)}
+.share-code-box #generatedShareInfo{color:var(--muted);font-size:.82rem;margin-bottom:10px}.share-code-input{text-transform:uppercase;letter-spacing:.08em;font-weight:900}
+.share-preview{margin-top:13px}.share-preview-card{border:1px solid var(--line);background:var(--soft);border-radius:16px;padding:13px}
+.share-list{display:grid;gap:9px}.share-list-row{border:1px solid var(--line);background:var(--soft);border-radius:15px;padding:12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center}
+.share-pane.hidden{display:none!important}
+@media(max-width:680px){.share-list-row{grid-template-columns:1fr}.share-tabs{flex-wrap:nowrap!important;overflow-x:auto!important}.share-tabs .tabbtn{white-space:nowrap;flex:0 0 auto}}
+
+.footer{text-align:center;color:var(--muted);font-size:.82rem;margin-top:28px}
+@media(max-width:1150px){
+  .dashboard{grid-template-columns:1fr}.sidebar{position:static;grid-template-columns:1fr 1fr}.metrics{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:760px){
+  .topbar-in{align-items:flex-start;flex-direction:column}.actions{width:100%}.actions .btn{flex:1;justify-content:center}
+  .app{padding-inline:12px}.hero{padding-top:28px}.metrics{grid-template-columns:1fr 1fr}
+  .day{grid-template-columns:1fr}.daylabel{flex-direction:row;justify-content:flex-start;padding:14px 16px}
+  .classes{grid-template-columns:1fr}.sidebar{grid-template-columns:1fr}.erow{grid-template-columns:1fr}
+  .grid,.cost-settings{grid-template-columns:1fr}.full{grid-column:auto}.pensum-controls{grid-template-columns:1fr}
+  .pcourse,.history-row{grid-template-columns:1fr}.history-stats{grid-template-columns:1fr}
+}
+@page{size:A4 landscape;margin:6mm}
+@media print{
+  *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+  html[data-print-theme="light"]{
+    color-scheme:light;--bg:#fff;--surface:#fff;--soft:#f6f9fd;--text:#0b1d36;--muted:#53657c;--line:#cfd9e5;
+    --navy:#071a34;--navy2:#0c3568;--accent:#d4a72c;--ok:#18864b;--oksoft:#eaf8f0;--purple:#7652c8;
+    --purplesoft:#f1edff;--warn:#b86d00;--warnsoft:#fff3d7;--danger:#bd3544;--dangersoft:#ffebee;--info:#2563eb;--shadow:none
+  }
+  html[data-print-theme="dark"]{
+    color-scheme:dark;--bg:#07111f;--surface:#0d1a2b;--soft:#101f33;--text:#edf4ff;--muted:#a8b8ca;--line:#2a405a;
+    --navy:#102c50;--navy2:#174374;--accent:#e4b93f;--ok:#48c77f;--oksoft:#102d20;--purple:#a990ef;
+    --purplesoft:#241c3b;--warn:#f3b34f;--warnsoft:#332612;--danger:#ff7b89;--dangersoft:#35191e;--info:#72a2ff;--shadow:none
+  }
+  body{background:var(--bg)!important;color:var(--text)!important}
+  .topbar,.footer,.chips,.conflict{display:none!important}.app{max-width:none!important;padding:0!important}
+  .hero{padding:0 0 3mm!important;text-align:left!important;display:grid!important;grid-template-columns:34px 1fr!important;column-gap:8px!important;align-items:center!important}
+  .crest{width:31px!important;height:31px!important;font-size:15px!important;border-radius:9px!important;margin:0!important;grid-row:1/3!important;box-shadow:none!important}
+  .hero h1{font-size:17px!important;line-height:1!important;margin:0!important}.hero p{display:none!important}.rule{grid-column:2!important;width:80px!important;height:2px!important;margin:4px 0 0!important}
+  .metrics{grid-template-columns:repeat(4,1fr)!important;gap:3px!important;margin-bottom:3px!important}.metric{padding:5px!important;border-radius:7px!important;box-shadow:none!important}
+  .metric .label,.metric .sub{font-size:5px!important}.metric .value{font-size:9px!important;margin-top:1px!important}
+  .dashboard{display:grid!important;grid-template-columns:minmax(0,1fr) 190px!important;gap:4px!important}.schedule{gap:2px!important}
+  .day{grid-template-columns:66px minmax(0,1fr)!important;border-radius:7px!important;box-shadow:none!important;break-inside:avoid!important}
+  .daylabel{padding:4px!important;gap:1px!important}.daylabel strong{font-size:6.5px!important}.daylabel small{font-size:5.5px!important}
+  .classes{padding:2px!important;gap:2px!important;grid-template-columns:repeat(auto-fit,minmax(100px,1fr))!important}
+  .cardx{min-height:0!important;border-radius:6px!important;padding:4px 5px!important;box-shadow:none!important;transform:none!important}
+  .cardx:before{width:2px!important}.time{font-size:5.7px!important;margin-bottom:2px!important}.code{font-size:6.5px!important}.name{font-size:6.2px!important;margin:1px 0 2px!important;line-height:1.08!important}
+  .credit-pill{font-size:4.8px!important;padding:1px 3px!important}.meta{font-size:5px!important;gap:1px!important;line-height:1.08!important}.gap{font-size:4.8px!important;margin-top:2px!important;padding-top:2px!important}.badge{font-size:4.6px!important;margin-top:2px!important;padding:1px 3px!important}
+  .free .classes{min-height:18px!important;font-size:6px!important}.sidebar{position:static!important;display:grid!important;grid-template-columns:1fr!important;gap:3px!important}
+  .panel{border-radius:7px!important;box-shadow:none!important;break-inside:avoid!important}.panelhead{padding:4px 5px!important;gap:4px!important;font-size:6px!important}.panelhead h2{font-size:7px!important}
+  .summary,.costbody{padding:3px 5px!important}.sumrow{gap:3px!important;padding:2px 0!important;font-size:5.2px!important}.sumicon{width:15px!important;height:15px!important;font-size:6px!important}
+  .cost-total{font-size:10px!important;margin:1px 0 3px!important}.costline{font-size:5px!important;padding:2px 0!important}.costnote{font-size:4.5px!important;margin-top:3px!important}
+  .warningbody{padding:5px!important}.warningbody h3{font-size:6px!important}.warningbody p,.warningbody .meta,.status{font-size:4.8px!important;margin:2px 0!important}
+  dialog{display:none!important}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="brand"><div class="brandmark">🎓</div><span>Mi Horario Universitario</span></div>
+    <div class="actions">
+      <span class="sync-chip requires-user" id="syncBadge">☁️ Conectando…</span>
+      <span class="account-chip requires-user" id="userChip">👤 Usuario</span>
+      <button class="btn owner-only hidden requires-user" id="usersBtn" type="button">👥 Usuarios</button>
+      <button class="btn iconbtn" id="themeBtn" type="button" title="Cambiar tema">◐</button>
+      <button class="btn requires-user" id="coursesBtn" type="button">📚 Materias cursadas</button>
+      <button class="btn requires-user" id="historyBtn" type="button">🔒 Expediente</button>
+      <button class="btn requires-user" id="settingsBtn" type="button">⚙️ Planificar horario</button>
+      <button class="btn requires-user" id="shareBtn" type="button">🔗 Compartir horario</button>
+      <div class="print-choice requires-user">
+        <label for="printTheme">PDF</label>
+        <select id="printTheme" aria-label="Tema del PDF">
+          <option value="current">Tema actual</option><option value="light">Claro</option><option value="dark">Oscuro</option>
+        </select>
+      </div>
+      <button class="btn primary requires-user" id="printBtn" type="button">🖨️ Imprimir / PDF</button>
+      <button class="btn danger requires-user" id="logoutBtn" type="button">Salir</button>
+    </div>
+  </div>
+</header>
+
+<main class="app">
+<section class="hero">
+  <div class="crest">🎓</div>
+  <h1>Horario — Próximo Cuatrimestre</h1>
+  <p>Planificador académico multiusuario de Ingeniería de Software de UNAPEC. Cada cuenta mantiene su propio horario, expediente, costos, periodos y preferencias sincronizados con Supabase.</p>
+  <div class="rule"></div>
+  <div class="chips">
+    <span class="chip period-chip" id="periodChip">📆 Periodo: Sin definir</span><span class="chip">🟢 Presencial</span><span class="chip">🟣 Virtual</span><span class="chip">🟡 Posible cambio</span>
+    <span class="chip" id="conflictChip">✅ Sin choques</span>
+  </div>
+</section>
+
+<section class="home-quick-actions requires-user" aria-label="Accesos rápidos">
+  <button class="home-action" id="homeCoursesBtn" type="button">
+    <span class="home-action-icon">📚</span>
+    <span><b>Materias cursadas</b><small>Notas, créditos, estado e índice</small></span>
+  </button>
+  <button class="home-action" id="homePlannerBtn" type="button">
+    <span class="home-action-icon">🗓️</span>
+    <span><b>Editar horario</b><small>Periodo, materias, horas y costos</small></span>
+  </button>
+  <button class="home-action" id="homeHistoryBtn" type="button">
+    <span class="home-action-icon">📈</span>
+    <span><b>Expediente académico</b><small>Índice, honores e historial</small></span>
+  </button>
+  <button class="home-action" id="homeShareBtn" type="button">
+    <span class="home-action-icon">🔗</span>
+    <span><b>Compartir horario</b><small>Genera o carga un código APEC</small></span>
+  </button>
+</section>
+
+<section class="metrics">
+  <div class="metric"><div class="label">CRÉDITOS DEL CUATRIMESTRE</div><div class="value" id="metricCredits">0</div><div class="sub">Se cuentan materias únicas, no bloques repetidos.</div></div>
+  <div class="metric"><div class="label">COSTO ESTIMADO</div><div class="value" id="metricCost">RD$0</div><div class="sub">Tarifa configurada + cargos seleccionados.</div></div>
+  <div class="metric"><div class="label">BRECHA SEMANAL</div><div class="value" id="metricGap">0 h</div><div class="sub">Tiempo libre entre clases del mismo día.</div></div>
+  <div class="metric"><div class="label">MATERIAS DIFERENTES</div><div class="value" id="metricCourses">0</div><div class="sub">Bloques de una misma materia cuentan una sola vez.</div></div>
+</section>
+
+<div id="conflictBanner" class="conflict" aria-live="polite"></div>
+
+<div class="dashboard">
+  <section id="schedule" class="schedule" aria-label="Horario por días"></section>
+  <aside class="sidebar">
+    <section class="panel">
+      <div class="panelhead">📋 <h2>Resumen</h2></div>
+      <div class="summary" id="summary"></div>
+    </section>
+    <section class="panel">
+      <div class="panelhead">💳 <h2>Estimado de matrícula</h2></div>
+      <div class="costbody" id="costBody"></div>
+    </section>
+    <section class="panel warningpanel" id="changePanel">
+      <div class="panelhead">⚠️ <h2>Posible cambio</h2></div>
+      <div class="warningbody" id="changeBody"></div>
+    </section>
+  </aside>
+</div>
+<div class="footer">UNAPEC • V8.5 • NRC + Sección • Códigos de horario • Pénsum oficial • Supabase</div>
+</main>
+
+<!-- ACCOUNT LOGIN -->
+<dialog id="accountDialog">
+  <div class="dlgbody">
+    <div class="login-shell">
+      <div class="login-logo">🎓</div>
+      <h2 class="login-title">UNAPEC Planner</h2>
+      <p class="login-sub">Inicia sesión con tu usuario o correo. Las cuentas nuevas quedan activas inmediatamente al registrarse.</p>
+
+      <div id="backendStatus" class="backend-banner">Comprobando el sistema de usuarios…</div>
+
+      <div class="login-tabs">
+        <button class="login-tab active" id="loginTabBtn" type="button">Iniciar sesión</button>
+        <button class="login-tab" id="registerTabBtn" type="button">Crear cuenta</button>
+        <button class="login-tab hidden" id="bootstrapTabBtn" type="button">Configurar propietario</button>
+      </div>
+
+      <section id="loginPane" class="login-pane">
+        <div class="field"><label for="loginUsername">Usuario o correo</label><input class="input" id="loginUsername" autocomplete="username" placeholder="Usuario o correo"></div>
+        <div class="field" style="margin-top:10px"><label for="loginPassword">Contraseña</label><input class="input" id="loginPassword" type="password" autocomplete="current-password" placeholder="••••••••"></div>
+        <label class="check"><input id="rememberSession" type="checkbox" checked><span>Mantener la sesión en este dispositivo</span></label>
+        <button class="btn primary" id="loginBtn" type="button" style="width:100%;justify-content:center">Entrar</button>
+        <div class="login-status" id="loginStatus" aria-live="polite"></div>
+      </section>
+
+      <section id="registerPane" class="login-pane hidden">
+        <div class="grid">
+          <div class="field"><label for="regFullName">Nombre completo *</label><input class="input" id="regFullName" autocomplete="name" placeholder="Nombre y apellido"></div>
+          <div class="field"><label for="regMatricula">Matrícula *</label><input class="input" id="regMatricula" placeholder="Ej. A00123456"></div>
+          <div class="field full"><label for="regEmail">Correo *</label><input class="input" id="regEmail" type="email" autocomplete="email" placeholder="correo@ejemplo.com"></div>
+          <div class="field"><label for="regUsername">Usuario *</label><input class="input" id="regUsername" autocomplete="username" placeholder="usuario"></div>
+          <div class="field"><label for="regCareer">Carrera / pénsum *</label>
+            <select class="select" id="regCareer">
+              <option value="ISO">Ingeniería de Software</option>
+              <option value="ADM">Administración de Empresas</option>
+              <option value="CON">Contabilidad</option>
+              <option value="MER">Mercadotecnia</option>
+              <option value="DER">Derecho</option>
+              <option value="FIN">Finanzas</option>
+              <option value="NIN">Negocios Internacionales</option>
+            </select>
+          </div>
+          <div class="field"><label for="regPassword">Contraseña *</label><input class="input" id="regPassword" type="password" autocomplete="new-password" placeholder="Mínimo 8 caracteres"></div>
+          <div class="field"><label for="regPassword2">Confirmar contraseña *</label><input class="input" id="regPassword2" type="password" autocomplete="new-password"></div>
+        </div>
+<button class="btn primary" id="registerBtn" type="button" style="width:100%;justify-content:center">Crear mi cuenta</button>
+        <div class="login-status" id="registerStatus" aria-live="polite"></div>
+      </section>
+
+      <section id="bootstrapPane" class="login-pane hidden">
+        <div class="notice" style="margin-bottom:12px">Esta opción solo funciona una vez, cuando todavía no existe un propietario. El código inicial es verificado en el backend.</div>
+        <div class="grid">
+          <div class="field"><label for="ownerUsername">Usuario propietario</label><input class="input" id="ownerUsername" autocomplete="username" placeholder="myke"></div>
+          <div class="field"><label for="ownerDisplayName">Nombre</label><input class="input" id="ownerDisplayName" placeholder="Myke"></div>
+          <div class="field"><label for="ownerPassword">Contraseña nueva</label><input class="input" id="ownerPassword" type="password" autocomplete="new-password" placeholder="Mínimo 8 caracteres"></div>
+          <div class="field"><label for="ownerPassword2">Confirmar contraseña</label><input class="input" id="ownerPassword2" type="password" autocomplete="new-password"></div>
+          <div class="field full"><label for="bootstrapPin">Código de propietario</label><input class="input" id="bootstrapPin" type="password" inputmode="numeric" autocomplete="off" placeholder="••••"></div>
+        </div>
+        <button class="btn primary" id="bootstrapOwnerBtn" type="button" style="width:100%;justify-content:center;margin-top:12px">Crear propietario</button>
+        <div class="login-status" id="bootstrapStatus" aria-live="polite"></div>
+      </section>
+    </div>
+  </div>
+</dialog>
+
+<!-- OWNER USER MANAGER -->
+<dialog id="usersDialog">
+  <div class="dlghead">
+    <div><h2>Administrar usuarios</h2><div style="font-size:.82rem;color:var(--muted);margin-top:3px">Solo el propietario puede crear, desactivar, reactivar, resetear o eliminar cuentas.</div></div>
+    <button class="btn iconbtn" id="closeUsers" type="button">✕</button>
+  </div>
+  <div class="dlgbody">
+    <div id="userManagerBackend" class="backend-banner">Verificando backend…</div>
+    <div class="user-manager-grid">
+      <section class="user-create">
+        <h3 style="margin:0 0 12px">Registro abierto</h3>
+        <div class="notice">Los estudiantes ahora pueden crear sus propias cuentas desde la pantalla de inicio con nombre, matrícula, correo y carrera. También puedes seguir creando cuentas manualmente si lo deseas.</div>
+        <div style="height:10px"></div>
+        <h3 style="margin:0 0 12px">Crear usuario manualmente</h3>
+        <div class="field"><label for="newUsername">Usuario</label><input class="input" id="newUsername" placeholder="francisco"></div>
+        <div class="field" style="margin-top:9px"><label for="newDisplayName">Nombre</label><input class="input" id="newDisplayName" placeholder="Francisco"></div>
+        <div class="field" style="margin-top:9px"><label for="newUserPassword">Contraseña temporal</label><input class="input" id="newUserPassword" type="password" autocomplete="new-password" placeholder="Mínimo 8 caracteres"></div>
+        <button class="btn primary" id="createUserBtn" type="button" style="width:100%;justify-content:center;margin-top:11px">＋ Crear cuenta</button>
+        <div class="login-status" id="createUserStatus"></div>
+        <div class="notice" style="margin-top:12px">El usuario podrá iniciar sesión y construir su propio horario. No podrá crear otras cuentas ni ver datos de otros usuarios.</div>
+      </section>
+      <section>
+        <div class="toolbar"><p id="usersCount">Estudiantes registrados</p><button class="btn small" id="refreshUsersBtn" type="button">↻ Actualizar</button></div>
+        <div class="user-list" id="usersList"></div>
+      </section>
+    </div>
+  </div>
+</dialog>
+
+<!-- OWNER STUDENT VIEW -->
+<dialog id="managedUserDialog">
+  <div class="dlghead">
+    <div><h2 id="managedUserTitle">Estudiante</h2><div id="managedUserSubtitle" style="font-size:.82rem;color:var(--muted);margin-top:3px"></div></div>
+    <button class="btn iconbtn" id="closeManagedUser" type="button">✕</button>
+  </div>
+  <div class="dlgbody">
+    <div class="tabbar managed-tabs">
+      <button class="tabbtn active" data-mu-tab="muProfilePane" type="button">👤 Perfil</button>
+      <button class="tabbtn" data-mu-tab="muSchedulePane" type="button">🗓️ Horario</button>
+      <button class="tabbtn" data-mu-tab="muHistoryPane" type="button">📚 Materias cursadas</button>
+      <button class="tabbtn" data-mu-tab="muArchivesPane" type="button">🗂️ Horarios anteriores</button>
+    </div>
+
+    <section id="muProfilePane" class="mu-pane">
+      <div class="grid">
+        <div class="field"><label>Nombre</label><input class="input" id="muName"></div>
+        <div class="field"><label>Matrícula</label><input class="input" id="muMatricula"></div>
+        <div class="field"><label>Correo</label><input class="input" id="muEmail" type="email"></div>
+        <div class="field"><label>Carrera</label><select class="select" id="muCareer">
+          <option value="ISO">Ingeniería de Software</option><option value="ADM">Administración de Empresas</option>
+          <option value="CON">Contabilidad</option><option value="MER">Mercadotecnia</option><option value="DER">Derecho</option>
+          <option value="FIN">Finanzas</option><option value="NIN">Negocios Internacionales</option>
+        </select></div>
+      </div>
+      <div class="history-stats" style="margin-top:14px">
+        <div class="hstat"><small>ÍNDICE ESTIMADO</small><strong id="muIndex">—</strong></div>
+        <div class="hstat"><small>CRÉDITOS APROBADOS</small><strong id="muApprovedCredits">0</strong></div>
+        <div class="hstat"><small>MATERIAS CURSADAS</small><strong id="muHistoryCount">0</strong></div>
+      </div>
+    </section>
+
+    <section id="muSchedulePane" class="mu-pane hidden">
+      <div class="toolbar"><p><b>Horario y materias planificadas</b></p><div class="rowactions"><button class="btn small" id="muLoadCode" type="button">🔗 Cargar código</button><button class="btn primary small" id="muAddBlock" type="button">＋ Agregar bloque</button></div></div>
+      <div class="editor" id="managedScheduleList"></div>
+    </section>
+
+    <section id="muHistoryPane" class="mu-pane hidden">
+      <div class="toolbar"><p><b>Materias cursadas, calificaciones y estado</b></p><button class="btn primary small" id="muAddHistory" type="button">＋ Agregar materia cursada</button></div>
+      <div class="history-list" id="managedHistoryList"></div>
+    </section>
+
+    <section id="muArchivesPane" class="mu-pane hidden">
+      <div class="toolbar"><p><b>Horarios anteriores guardados</b></p></div>
+      <div class="archive-list" id="managedArchivesList"></div>
+    </section>
+  </div>
+  <div class="dlgactions"><button class="btn" id="muCancel" type="button">Cerrar</button><button class="btn primary" id="muSave" type="button">Guardar todos los cambios</button></div>
+</dialog>
+
+<dialog id="managedHistoryDialog">
+  <div class="dlghead"><h2 id="managedHistoryTitle">Materia cursada</h2><button class="btn iconbtn" id="closeManagedHistory" type="button">✕</button></div>
+  <div class="dlgbody">
+    <div class="grid">
+      <div class="field"><label>Código</label><input class="input" id="mhCode"></div>
+      <div class="field"><label>Créditos</label><input class="input" id="mhCredits" type="number" min="0"></div>
+      <div class="field full"><label>Materia</label><input class="input" id="mhName"></div>
+      <div class="field"><label>Calificación</label><input class="input" id="mhGrade" placeholder="Ej. 92, A, B, C…"></div>
+      <div class="field"><label>Estado</label><select class="select" id="mhStatus"><option>Aprobada</option><option>Reprobada</option><option>FN</option><option>Retirada</option><option>Exonerada</option><option>Equivalencia</option><option>Convalidada</option><option>En curso</option></select></div>
+      <div class="field"><label>Periodo</label><input class="input" id="mhTerm" placeholder="Ej. Mayo–Agosto 2026"></div>
+      <div class="field"><label>Inicio del periodo</label><input class="input" id="mhTermStart" type="date"></div>
+      <div class="field full"><label>Profesor/a</label><input class="input" id="mhProfessor"></div>
+      <div class="field full"><label>Notas</label><textarea class="textarea" id="mhNotes"></textarea></div>
+    </div>
+  </div>
+  <div class="dlgactions"><button class="btn" id="mhCancel" type="button">Cancelar</button><button class="btn primary" id="mhSave" type="button">Guardar</button></div>
+</dialog>
+
+<dialog id="managedCourseDialog">
+  <div class="dlghead"><h2 id="managedCourseTitle">Editar bloque</h2><button class="btn iconbtn" id="closeManagedCourse" type="button">✕</button></div>
+  <div class="dlgbody"><div class="grid">
+    <div class="field"><label>Código</label><input class="input" id="mCode" placeholder="Ej. SOC101"></div>
+    <div class="field"><label>Créditos</label><input class="input" id="mCredits" type="number" min="0"></div>
+    <div class="field"><label>NRC</label><input class="input" id="mNrc" inputmode="numeric" placeholder="Ej. 1521"></div>
+    <div class="field"><label>Sección</label><input class="input" id="mSection" placeholder="Ej. 16"></div>
+    <div class="field full"><label>Materia</label><input class="input" id="mName"></div>
+    <div class="field full"><label>Profesor/a</label><input class="input" id="mProfessor"></div>
+    <div class="field"><label>Día</label><select class="select" id="mDay"><option>Lunes</option><option>Martes</option><option>Miércoles</option><option>Jueves</option><option>Viernes</option><option>Sábado</option><option>Domingo</option></select></div>
+    <div class="field"><label>Modalidad</label><select class="select" id="mModality"><option>Presencial</option><option>Virtual</option><option>Semipresencial</option></select></div>
+    <div class="field"><label>Inicio</label><input class="input" id="mStart" type="time"></div>
+    <div class="field"><label>Fin</label><input class="input" id="mEnd" type="time"></div>
+    <div class="field full"><label>Lugar</label><input class="input" id="mPlace"></div>
+  </div></div>
+  <div class="dlgactions"><button class="btn" id="mCancel" type="button">Cancelar</button><button class="btn primary" id="mSave" type="button">Guardar bloque</button></div>
+</dialog>
+
+<!-- SHARE SCHEDULE -->
+<dialog id="shareDialog">
+  <div class="dlghead">
+    <div><h2>Compartir horario</h2><div style="font-size:.82rem;color:var(--muted);margin-top:3px">Genera un código para que otra cuenta cargue una copia de tu horario.</div></div>
+    <button class="btn iconbtn" id="closeShare" type="button">✕</button>
+  </div>
+  <div class="dlgbody">
+    <div class="tabbar share-tabs">
+      <button class="tabbtn active" data-share-tab="shareGeneratePane" type="button">✨ Generar código</button>
+      <button class="tabbtn" data-share-tab="shareLoadPane" type="button">📥 Cargar código</button>
+      <button class="tabbtn" data-share-tab="shareMinePane" type="button">🧾 Mis códigos</button>
+    </div>
+    <section id="shareGeneratePane" class="share-pane">
+      <div class="grid">
+        <div class="field"><label>Nombre del código</label><input class="input" id="shareLabel" placeholder="Ej. Horario Sept-Dic 2026"></div>
+        <div class="field"><label>Vigencia</label><select class="select" id="shareExpires"><option value="7">7 días</option><option value="30" selected>30 días</option><option value="60">60 días</option><option value="90">90 días</option></select></div>
+      </div>
+      <button class="btn primary" id="generateShareCode" type="button" style="width:100%;justify-content:center;margin-top:12px">🔗 Generar código de mi horario</button>
+      <div id="generatedShareBox" class="share-code-box hidden">
+        <small>CÓDIGO GENERADO</small><strong id="generatedShareCode">—</strong>
+        <div id="generatedShareInfo"></div>
+        <button class="btn" id="copyShareCode" type="button">📋 Copiar código</button>
+      </div>
+    </section>
+    <section id="shareLoadPane" class="share-pane hidden">
+      <div class="field"><label>Código de horario</label><input class="input share-code-input" id="shareLoadCode" placeholder="APEC-XXXXXXXX" autocomplete="off"></div>
+      <label class="check"><input type="radio" name="shareMode" value="replace" checked><span>Reemplazar mi horario actual</span></label>
+      <label class="check"><input type="radio" name="shareMode" value="merge"><span>Combinar con mi horario actual</span></label>
+      <div class="rowactions" style="margin-top:10px">
+        <button class="btn" id="previewShareCode" type="button">👁️ Ver contenido</button>
+        <button class="btn primary" id="importShareCode" type="button">📥 Cargar en mi horario</button>
+      </div>
+      <div id="sharePreview" class="share-preview"></div>
+    </section>
+    <section id="shareMinePane" class="share-pane hidden">
+      <div class="toolbar"><p>Tus códigos son copias del horario en el momento en que los generas.</p><button class="btn small" id="refreshShareCodes" type="button">↻ Actualizar</button></div>
+      <div id="shareMineList" class="share-list"></div>
+    </section>
+  </div>
+</dialog>
+
+<!-- REAUTH HISTORY -->
+<dialog id="authDialog">
+  <div class="dlghead"><h2>Confirmar identidad</h2><button class="btn iconbtn" id="closeAuth" type="button">✕</button></div>
+  <div class="dlgbody">
+    <div class="auth">
+      <div class="lock">🔐</div>
+      <h3 style="margin:0 0 7px">Confirmar acceso al expediente</h3>
+      <p id="authDescription" style="margin:0 0 18px;color:var(--muted)">Vuelve a introducir la contraseña de tu cuenta para abrir notas, índice e historial.</p>
+      <div class="field"><label for="pin">Contraseña de tu cuenta</label><input class="input" id="pin" type="password" autocomplete="current-password" placeholder="••••••••"></div>
+      <div id="authmsg" class="authmsg" aria-live="polite"></div>
+      <button class="btn primary" id="unlockBtn" type="button" style="width:100%;justify-content:center">Autorizar expediente</button>
+      <div class="reauth-note">La autorización del expediente caduca automáticamente. Tus credenciales y tokens de sesión no forman parte de las notas académicas guardadas.</div>
+    </div>
+  </div>
+</dialog>
+
+<!-- ADMIN / PLANNER -->
+<dialog id="adminDialog">
+  <div class="dlghead">
+    <div><h2>Planificador académico</h2><div style="font-size:.82rem;color:var(--muted);margin-top:3px">Horario, pénsum, créditos y costos.</div></div>
+    <button class="btn iconbtn" id="closeAdmin" type="button">✕</button>
+  </div>
+  <div class="dlgbody">
+    <div class="tabbar">
+      <button class="tabbtn active" data-tab="scheduleTab" type="button">🗓️ Horario</button>
+      <button class="tabbtn" data-tab="pensumTab" type="button">📚 Pénsum UNAPEC</button>
+      <button class="tabbtn" data-tab="costTab" type="button">💳 Costos</button>
+    </div>
+
+    <section id="scheduleTab" class="admin-tab">
+      <div class="period-strip">
+        <div class="period-title"><b>📆 Periodo académico del horario</b><span>Se mostrará en la página, historial y backups.</span></div>
+        <div class="field"><label for="currentPeriod">Nombre del periodo</label><input class="input" id="currentPeriod" placeholder="Ej. Septiembre–Diciembre 2026"></div>
+        <div class="field"><label for="currentPeriodStart">Inicio</label><input class="input" id="currentPeriodStart" type="date"></div>
+        <div class="field"><label for="currentPeriodEnd">Fin</label><input class="input" id="currentPeriodEnd" type="date"></div>
+        <button class="btn primary" id="savePeriodBtn" type="button">Guardar periodo</button>
+      </div>
+
+      <div class="quick-finder">
+        <div class="quick-finder-head"><b>🔎 Buscar y agregar materia rápido</b><span>Escribe código, nombre o una palabra de la materia.</span></div>
+        <div class="quick-search-grid">
+          <input class="input" id="quickCourseSearch" placeholder="Ej. MAT127, sociología, inglés, programación…">
+          <select class="select" id="quickCoursePeriod">
+            <option value="all">Todo el pénsum</option>
+            <option value="1">Cuatrimestre 1</option><option value="2">Cuatrimestre 2</option><option value="3">Cuatrimestre 3</option>
+            <option value="4">Cuatrimestre 4</option><option value="5">Cuatrimestre 5</option><option value="6">Cuatrimestre 6</option>
+            <option value="7">Cuatrimestre 7</option><option value="8">Cuatrimestre 8</option><option value="9">Cuatrimestre 9</option>
+            <option value="10">Cuatrimestre 10</option><option value="11">Cuatrimestre 11</option><option value="12">Cuatrimestre 12</option>
+            <option value="R">Requisitos complementarios</option><option value="E">Electivas / certificaciones</option>
+          </select>
+        </div>
+        <div class="quick-results" id="quickCourseResults"></div>
+        <div id="pensumValidation" class="source-note" style="margin-top:10px">Validando códigos contra el pénsum oficial…</div>
+      </div>
+
+      <div class="toolbar"><p>Edita bloques, créditos, modalidad y marca laboratorios.</p><button class="btn primary small" id="addBtn" type="button">＋ Agregar manualmente</button></div>
+      <div class="editor" id="editor"></div>
+    </section>
+
+    <section id="pensumTab" class="admin-tab hidden">
+      <div class="pensum-controls">
+        <input class="input" id="pensumSearch" placeholder="Buscar por código o asignatura…">
+        <select class="select" id="pensumPeriod">
+          <option value="all">Todos los cuatrimestres</option>
+          <option value="1">Cuatrimestre 1</option><option value="2">Cuatrimestre 2</option><option value="3">Cuatrimestre 3</option>
+          <option value="4">Cuatrimestre 4</option><option value="5">Cuatrimestre 5</option><option value="6">Cuatrimestre 6</option>
+          <option value="7">Cuatrimestre 7</option><option value="8">Cuatrimestre 8</option><option value="9">Cuatrimestre 9</option>
+          <option value="10">Cuatrimestre 10</option><option value="11">Cuatrimestre 11</option><option value="12">Cuatrimestre 12</option>
+          <option value="R">Requisitos complementarios</option><option value="E">Electivas / certificaciones</option>
+        </select>
+      </div>
+      <div class="pensum-list" id="pensumList"></div>
+      <div class="source-note" id="pensumMeta">
+        Cargando el pénsum directamente desde el portal oficial de UNAPEC…
+      </div>
+    </section>
+
+    <section id="costTab" class="admin-tab hidden">
+      <div class="cost-settings">
+        <div class="field"><label for="creditRate">Costo por crédito (RD$)</label><input class="input" id="creditRate" type="number" min="0" step="1"></div>
+        <div class="field"><label for="techFee">Recursos tecnológicos (RD$)</label><input class="input" id="techFee" type="number" min="0" step="1"></div>
+        <div class="field"><label for="labFeeRate">Laboratorio tecnología / informática (RD$)</label><input class="input" id="labFeeRate" type="number" min="0" step="1"></div>
+        <div class="field"><label for="cardFee">Servicio de carnet (RD$)</label><input class="input" id="cardFee" type="number" min="0" step="1"></div>
+        <label class="check"><input id="includeTech" type="checkbox"><span>Incluir recursos tecnológicos en el estimado</span></label>
+        <label class="check"><input id="includeCard" type="checkbox"><span>Incluir servicio de carnet en el estimado</span></label>
+      </div>
+      <div class="cost-preview" id="costPreview"></div>
+      <div class="source-note">
+        Tarifas precargadas vigentes desde el 1 de agosto de 2026: crédito de grado RD$2,415; recursos tecnológicos RD$3,990;
+        laboratorio de tecnología/informática RD$1,050; servicio de carnet RD$550. El total es un estimado local y puede diferir del balance final de UNAPEC.
+      </div>
+    </section>
+  </div>
+  <div class="dlgactions">
+    <button class="btn danger" id="resetBtn" type="button">Restaurar horario original</button>
+    <button class="btn" id="lockBtn" type="button">🔒 Bloquear</button>
+    <button class="btn primary" id="doneBtn" type="button">Listo</button>
+  </div>
+</dialog>
+
+<!-- COURSE EDITOR -->
+<dialog id="courseDialog">
+  <div class="dlghead"><h2 id="courseTitle">Editar materia</h2><button class="btn iconbtn" id="closeCourse" type="button">✕</button></div>
+  <div class="dlgbody">
+    <div class="grid">
+      <div class="field"><label for="fCode">Código</label><input class="input" id="fCode" placeholder="Ej. SOC101"></div>
+      <div class="field"><label for="fCredits">Créditos</label><input class="input" id="fCredits" type="number" min="0" step="1"></div>
+      <div class="field"><label for="fNrc">NRC</label><input class="input" id="fNrc" inputmode="numeric" placeholder="Ej. 1521"></div>
+      <div class="field"><label for="fSection">Sección</label><input class="input" id="fSection" placeholder="Ej. 16"></div>
+      <div class="field full"><label for="fName">Materia</label><input class="input" id="fName"></div>
+      <div class="field full"><label for="fProfessor">Profesor/a</label><input class="input" id="fProfessor"></div>
+      <div class="field"><label for="fModality">Modalidad</label><select class="select" id="fModality"><option>Presencial</option><option>Virtual</option><option>Semipresencial</option></select></div>
+      <div class="field"><label for="fPlace">Lugar</label><input class="input" id="fPlace" placeholder="Opcional"></div>
+      <div class="field"><label for="fDay">Día</label><select class="select" id="fDay"><option>Lunes</option><option>Martes</option><option>Miércoles</option><option>Jueves</option><option>Viernes</option><option>Sábado</option><option>Domingo</option></select></div>
+      <div class="field"><label for="fStart">Hora de inicio</label><input class="input" id="fStart" type="time"></div>
+      <div class="field"><label for="fEnd">Hora de salida</label><input class="input" id="fEnd" type="time"></div>
+      <div class="field"><label for="fBlockLabel">Etiqueta adicional</label><input class="input" id="fBlockLabel" placeholder="Ej. Laboratorio"></div>
+      <label class="check full"><input id="fPossible" type="checkbox"><span><b>Posible cambio de horario</b></span></label>
+      <label class="check full"><input id="fLabFee" type="checkbox"><span><b>Esta materia aplica cargo LTEC</b> (se cobra una vez por materia, no por cada bloque)</span></label>
+    </div>
+  </div>
+  <div class="dlgactions"><button class="btn" id="cancelCourse" type="button">Cancelar</button><button class="btn primary" id="saveCourse" type="button">Guardar</button></div>
+</dialog>
+
+<!-- HISTORY -->
+<dialog id="historyDialog">
+  <div class="dlghead">
+    <div>
+      <h2>Expediente académico protegido</h2>
+      <div style="font-size:.82rem;color:var(--muted);margin-top:3px">Materias cursadas, índice, horarios anteriores y sincronización.</div>
+    </div>
+    <button class="btn iconbtn" id="closeHistory" type="button">✕</button>
+  </div>
+  <div class="dlgbody">
+    <div class="history-stats v4">
+      <div class="hstat"><small>ÍNDICE ACUMULADO</small><strong id="histIndex">—</strong></div>
+      <div class="hstat"><small>CONDICIÓN / NIVEL</small><strong id="histLevel" style="font-size:1rem">—</strong></div>
+      <div class="hstat"><small>CRÉDITOS APROBADOS</small><strong id="histCredits">0</strong></div>
+      <div class="hstat"><small>PROGRESO DE CARRERA</small><strong id="histProgress">0%</strong></div>
+    </div>
+
+    <div class="history-tabs">
+      <button class="history-tab active" data-history-tab="historySummaryPane" type="button">📊 Resumen</button>
+      <button class="history-tab" data-history-tab="historyCoursesPane" type="button">📚 Materias cursadas</button>
+      <button class="history-tab" data-history-tab="historySchedulesPane" type="button">🗓️ Horarios anteriores</button>
+      <button class="history-tab" data-history-tab="historyTermsPane" type="button">📈 Índice por cuatrimestre</button>
+      <button class="history-tab" data-history-tab="historySyncPane" type="button">☁️ Sincronización</button>
+    </div>
+
+    <section id="historySummaryPane" class="history-pane">
+      <div class="index-hero">
+        <div class="index-box">
+          <div style="font-size:.78rem;color:var(--muted);font-weight:900">ÍNDICE ACUMULADO ESTIMADO</div>
+          <div class="index-number" id="indexBig">—</div>
+          <div class="index-label" id="indexOfficialCondition">Sin datos suficientes</div>
+          <div class="index-sub" id="indexExplanation">Agrega calificaciones para calcular el índice con créditos y valor numérico de la nota.</div>
+          <div id="indexLevelPill" class="level-pill">—</div>
+          <div class="progress-wrap">
+            <div class="progress-track"><div class="progress-bar" id="degreeProgressBar" style="width:0%"></div></div>
+            <div class="progress-meta"><span id="degreeProgressText">0 / 217 créditos</span><span id="degreeRemaining">217 pendientes</span></div>
+          </div>
+        </div>
+
+        <div class="index-box">
+          <div style="font-size:.78rem;color:var(--muted);font-weight:900">PROYECCIÓN DE HONOR POR ÍNDICE</div>
+          <div style="font-size:1.35rem;font-weight:950;margin-top:5px" id="honorProjection">—</div>
+          <div class="index-sub" id="honorNextText">Los honores oficiales se evalúan al finalizar la carrera y dependen de otros requisitos del expediente.</div>
+          <div class="honor-scale">
+            <div class="honor-item"><b>Cum Laude</b><span>3.40 – 3.65</span></div>
+            <div class="honor-item"><b>Magna Cum Laude</b><span>3.66 – 3.85</span></div>
+            <div class="honor-item"><b>Summa Cum Laude</b><span>3.86 – 4.00</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="index-box">
+        <b>Diagnóstico académico</b>
+        <div id="academicInsights" class="insight-list"></div>
+      </div>
+
+      <div class="notice" style="margin-top:12px">
+        Los rangos “Crítico / Bajo / Normal / Intermedio / Alto” son etiquetas orientativas de esta página.
+        La condición oficial de Grado de UNAPEC es <b>Normal</b> con índice cuatrimestral de 2.00 a 4.00 y
+        <b>Prueba Académica</b> con 1.99 o menos. Los honores mostrados usan el Reglamento Académico vigente de 2026.
+      </div>
+    </section>
+
+    <section id="historyCoursesPane" class="history-pane hidden">
+      <div class="toolbar">
+        <p>El índice usa la última tentativa registrada de cada asignatura para el acumulado.</p>
+        <button class="btn primary small" id="addHistoryBtn" type="button">＋ Agregar materia cursada</button>
+      </div>
+      <div class="history-list" id="historyList"></div>
+    </section>
+
+    <section id="historySchedulesPane" class="history-pane hidden">
+      <div class="toolbar">
+        <p>Guarda una copia exacta del horario de cada cuatrimestre para consultarla después.</p>
+        <button class="btn primary small" id="archiveCurrentBtn" type="button">＋ Guardar horario actual</button>
+      </div>
+      <div class="archive-list" id="archiveList"></div>
+    </section>
+
+    <section id="historyTermsPane" class="history-pane hidden">
+      <div class="toolbar"><p>Índice estimado de cada cuatrimestre según las materias que hayas registrado.</p></div>
+      <div class="term-index-list" id="termIndexList"></div>
+    </section>
+
+    <section id="historySyncPane" class="history-pane hidden">
+      <div class="cloud-status" id="cloudStatus">
+        <strong>☁️ Sincronización automática</strong>
+        <span>Todo lo configurable de tu cuenta se guarda en Supabase.</span>
+      </div>
+      <div class="sync-detail-grid">
+        <div class="sync-detail"><small>PROYECTO</small><b>https://bylrmglkyfhtcomlqjnw.supabase.co</b></div>
+        <div class="sync-detail"><small>USUARIO</small><b id="syncUserName">—</b></div>
+        <div class="sync-detail"><small>ÚLTIMA SINCRONIZACIÓN</small><b id="syncLastTime">—</b></div>
+        <div class="sync-detail"><small>ESTADO</small><b id="syncStateText">—</b></div>
+      </div>
+      <div class="sync-actions">
+        <button class="btn primary" id="cloudSyncBtn" type="button">↕ Sincronizar ahora</button>
+        <button class="btn" id="exportBackupBtn" type="button">⬇ Exportar backup</button>
+        <button class="btn" id="importBackupBtn" type="button">⬆ Importar backup</button>
+        <input id="importBackupFile" type="file" accept=".json,application/json" class="hidden">
+      </div>
+      <div class="notice" style="margin-top:12px">
+        Se sincronizan horario, créditos, costos, periodo académico, materias cursadas, calificaciones, índice, horarios anteriores,
+        posibles cambios y preferencias de interfaz. Las contraseñas y tokens de sesión no se guardan dentro de los datos académicos.
+        La información académica de cada cuenta se sincroniza en Supabase y puede administrarse desde el panel del propietario.
+      </div>
+    </section>
+  </div>
+
+  <div class="dlgactions">
+    <button class="btn" id="historyLockBtn" type="button">🔒 Cerrar y bloquear</button>
+    <button class="btn primary" id="historyDoneBtn" type="button">Cerrar</button>
+  </div>
+</dialog>
+
+<!-- ARCHIVE EDITOR -->
+<dialog id="archiveDialog">
+  <div class="dlghead"><h2>Guardar horario anterior</h2><button class="btn iconbtn" id="closeArchive" type="button">✕</button></div>
+  <div class="dlgbody">
+    <div class="grid">
+      <div class="field full"><label for="archiveTerm">Nombre del cuatrimestre</label><input class="input" id="archiveTerm" placeholder="Ej. Mayo–Agosto 2026"></div>
+      <div class="field"><label for="archiveStart">Fecha de inicio</label><input class="input" id="archiveStart" type="date"></div>
+      <div class="field"><label for="archiveEnd">Fecha de fin</label><input class="input" id="archiveEnd" type="date"></div>
+      <div class="field full"><label for="archiveNotes">Notas</label><textarea class="textarea" id="archiveNotes" placeholder="Opcional"></textarea></div>
+    </div>
+  </div>
+  <div class="dlgactions"><button class="btn" id="cancelArchive" type="button">Cancelar</button><button class="btn primary" id="saveArchive" type="button">Guardar snapshot</button></div>
+</dialog>
+
+<!-- HISTORY EDITOR -->
+<dialog id="historyEditDialog">
+  <div class="dlghead"><h2 id="historyEditTitle">Agregar materia cursada</h2><button class="btn iconbtn" id="closeHistoryEdit" type="button">✕</button></div>
+  <div class="dlgbody">
+    <div class="grid">
+      <div class="field full"><label for="hPensum">Cargar desde el pénsum</label><select class="select" id="hPensum"><option value="">— Seleccionar —</option></select></div>
+      <div class="field"><label for="hCode">Código</label><input class="input" id="hCode"></div>
+      <div class="field"><label for="hCredits">Créditos</label><input class="input" id="hCredits" type="number" min="0" step="1"></div>
+      <div class="field full"><label for="hName">Materia</label><input class="input" id="hName"></div>
+      <div class="field"><label for="hGrade">Calificación</label><input class="input" id="hGrade" inputmode="decimal" placeholder="Ej. 92, A, B, C, D, F o FN"></div>
+      <div class="field"><label for="hStatus">Estado</label><select class="select" id="hStatus"><option>Aprobada</option><option>Reprobada</option><option>FN</option><option>Retirada</option><option>Exonerada</option><option>Equivalencia</option><option>Convalidada</option><option>En curso</option></select></div>
+      <div class="field"><label for="hTerm">Periodo cursado</label><input class="input" id="hTerm" placeholder="Ej. Mayo–Agosto 2026"></div>
+      <div class="field"><label for="hTermStart">Inicio del periodo</label><input class="input" id="hTermStart" type="date"></div>
+      <div class="field"><label for="hProfessor">Profesor/a</label><input class="input" id="hProfessor" placeholder="Opcional"></div>
+      <div class="field full"><label for="hNotes">Notas</label><textarea class="textarea" id="hNotes" placeholder="Opcional"></textarea></div>
+    </div>
+  </div>
+  <div class="dlgactions"><button class="btn" id="cancelHistoryEdit" type="button">Cancelar</button><button class="btn primary" id="saveHistory" type="button">Guardar cifrado</button></div>
+</dialog>
+
+<nav class="mobile-nav requires-user" aria-label="Navegación móvil">
+  <button id="mobilePlannerBtn" type="button"><span>🗓️</span><small>Horario</small></button>
+  <button id="mobileCoursesBtn" type="button"><span>📚</span><small>Cursadas</small></button>
+  <button id="mobileHistoryBtn" type="button"><span>📈</span><small>Expediente</small></button>
+  <button class="owner-only hidden" id="mobileUsersBtn" type="button"><span>👥</span><small>Usuarios</small></button>
+  <button id="mobileThemeBtn" type="button"><span>◐</span><small>Tema</small></button>
+</nav>
+<script>
+let PENSUM=[{"period": 1, "code": "SOC030", "name": "ORIENTACIÓN UNIVERSITARIA", "credits": 2, "prereq": ""}, {"period": 1, "code": "ISO100", "name": "FUNDAMENTOS DE INFORMÁTICA Y ALGORITMOS", "credits": 5, "prereq": ""}, {"period": 1, "code": "SOC011", "name": "HISTORIA SOCIAL DOMINICANA", "credits": 3, "prereq": ""}, {"period": 1, "code": "MAT127", "name": "MATEMÁTICA SUPERIOR PARA INGENIERÍA", "credits": 5, "prereq": ""}, {"period": 1, "code": "ESP101", "name": "ANÁLISIS DE TEXTOS DISCURSIVOS", "credits": 3, "prereq": ""}, {"period": 1, "code": "INF250", "name": "FUNDAMENTOS DE INGENIERÍA", "credits": 2, "prereq": ""}, {"period": 1, "code": "ISO105", "name": "FUNDAMENTOS DE SISTEMAS OPERATIVOS Y COMUNICACIONES", "credits": 3, "prereq": ""}, {"period": 2, "code": "ESP106", "name": "REDACCIÓN DE TEXTOS DISCURSIVOS I", "credits": 3, "prereq": "ESP101"}, {"period": 2, "code": "SOC200", "name": "INTRODUCCIÓN A LA SOCIOLOGÍA", "credits": 3, "prereq": ""}, {"period": 2, "code": "SOC101", "name": "INTRODUCCIÓN A LA PSICOLOGÍA", "credits": 3, "prereq": ""}, {"period": 2, "code": "MAT131", "name": "CÁLCULO Y GEOMETRÍA ANALÍTICA I", "credits": 5, "prereq": "MAT127"}, {"period": 2, "code": "SOC043", "name": "GESTIÓN AMBIENTAL", "credits": 2, "prereq": ""}, {"period": 2, "code": "ISO200", "name": "PROGRAMACIÓN Y ESTRUCTURAS DE DATOS", "credits": 5, "prereq": "ISO100"}, {"period": 3, "code": "ESP107", "name": "REDACCIÓN DE TEXTOS DISCURSIVOS II", "credits": 3, "prereq": "ESP106"}, {"period": 3, "code": "INF111", "name": "PROGRAMACIÓN ORIENTADA A OBJETOS", "credits": 3, "prereq": "ISO200"}, {"period": 3, "code": "ISO300", "name": "FUNDAMENTOS DE INGENIERÍA DE SOFTWARE", "credits": 4, "prereq": "ISO200"}, {"period": 3, "code": "MAT132", "name": "CÁLCULO Y GEOMETRÍA ANALÍTICA II", "credits": 5, "prereq": "MAT131"}, {"period": 3, "code": "ING701", "name": "FÍSICA I Y LABORATORIO", "credits": 5, "prereq": ""}, {"period": 3, "code": "ISO310", "name": "DISEÑO WEB", "credits": 4, "prereq": "ISO200"}, {"period": 4, "code": "SOC253", "name": "METODOLOGÍA Y TÉCNICAS DE INVESTIGACIÓN", "credits": 4, "prereq": ""}, {"period": 4, "code": "SOC013", "name": "FILOSOFÍA", "credits": 2, "prereq": ""}, {"period": 4, "code": "MAT151", "name": "MATEMÁTICA DISCRETA", "credits": 4, "prereq": "MAT132"}, {"period": 4, "code": "INF164", "name": "BASES DE DATOS I", "credits": 3, "prereq": "INF111"}, {"period": 4, "code": "SOC031", "name": "ÉTICA PROFESIONAL", "credits": 3, "prereq": ""}, {"period": 4, "code": "ISO500", "name": "INGENIERÍA DE REQUISITOS", "credits": 3, "prereq": "ISO300"}, {"period": 4, "code": "ISO410", "name": "VERIFICACIÓN Y VALIDACIÓN DE SOFTWARE", "credits": 4, "prereq": "ISO300"}, {"period": 5, "code": "INF165", "name": "BASES DE DATOS II", "credits": 3, "prereq": "INF164"}, {"period": 5, "code": "CON127", "name": "CONTABILIDAD PARA INGENIEROS", "credits": 3, "prereq": "MAT127"}, {"period": 5, "code": "ISO505", "name": "INGENIERÍA DE LA USABILIDAD", "credits": 3, "prereq": "ISO410"}, {"period": 5, "code": "ING702", "name": "FÍSICA II Y LABORATORIO", "credits": 5, "prereq": "ING701"}, {"period": 5, "code": "ISO515", "name": "PROGRAMACIÓN WEB", "credits": 3, "prereq": "ISO310"}, {"period": 5, "code": "ADM535", "name": "ACTITUD EMPRENDEDORA", "credits": 3, "prereq": ""}, {"period": 5, "code": "ISO400", "name": "ANÁLISIS Y DISEÑO ORIENTADO A OBJETOS", "credits": 4, "prereq": "ISO500"}, {"period": 6, "code": "MAT252", "name": "PROBABILIDAD Y ESTADÍSTICA", "credits": 4, "prereq": "MAT132"}, {"period": 6, "code": "ISO600", "name": "ADMINISTRACIÓN DE LA CONFIGURACIÓN", "credits": 3, "prereq": "ISO400"}, {"period": 6, "code": "ISO615", "name": "DESARROLLO DE SOFTWARE CON TECNOLOGÍAS PROPIETARIAS Y OPEN SOURCE I", "credits": 4, "prereq": "ISO515"}, {"period": 6, "code": "ISO625", "name": "PROGRAMACIÓN MÓVIL", "credits": 4, "prereq": "ISO515"}, {"period": 7, "code": "ISO700", "name": "GESTIÓN DE SITIOS WEB", "credits": 3, "prereq": "ISO600"}, {"period": 7, "code": "ISO705", "name": "PROYECTO DE SOFTWARE I", "credits": 4, "prereq": "ISO600"}, {"period": 7, "code": "ISO720", "name": "DESARROLLO DE SOFTWARE CON TECNOLOGÍAS PROPIETARIAS Y OPEN SOURCE II", "credits": 4, "prereq": "ISO615"}, {"period": 7, "code": "ISO735", "name": "SEGURIDAD DE SOFTWARE", "credits": 3, "prereq": "ISO600"}, {"period": 7, "code": "E077", "name": "ELECTIVA I", "credits": 3, "prereq": "80% de créditos aprobados"}, {"period": 8, "code": "ISO725", "name": "INTEGRACIÓN DE APLICACIONES CON TECNOLOGÍAS PROPIETARIAS Y OPEN SOURCE", "credits": 4, "prereq": "ISO720"}, {"period": 8, "code": "ISO800", "name": "GESTIÓN DE CALIDAD DE SOFTWARE", "credits": 3, "prereq": "ISO705"}, {"period": 8, "code": "ISO934", "name": "PROYECTO DE SOFTWARE II", "credits": 4, "prereq": "ISO705"}, {"period": 8, "code": "E078", "name": "ELECTIVA II", "credits": 3, "prereq": "E077"}, {"period": 9, "code": "IDI045", "name": "INGLÉS PARA INFORMÁTICA I", "credits": 3, "prereq": "ENG008"}, {"period": 9, "code": "ISO900", "name": "ADMINISTRACIÓN DE DESARROLLO", "credits": 4, "prereq": "ISO800"}, {"period": 9, "code": "INF900", "name": "INGENIERÍA COMERCIAL", "credits": 3, "prereq": ""}, {"period": 9, "code": "ISO912", "name": "ARQUITECTURA DE DESARROLLO CON TECNOLOGÍAS PROPIETARIAS Y OPEN SOURCE", "credits": 4, "prereq": "ISO725"}, {"period": 9, "code": "ISO931", "name": "INTELIGENCIA DE NEGOCIOS", "credits": 3, "prereq": "ISO800"}, {"period": 9, "code": "E079", "name": "ELECTIVA III", "credits": 3, "prereq": "E078"}, {"period": 10, "code": "IDI046", "name": "INGLÉS PARA INFORMÁTICA II", "credits": 3, "prereq": "IDI045"}, {"period": 10, "code": "ISO937", "name": "COMPUTACIÓN UBICUA", "credits": 4, "prereq": "ISO931"}, {"period": 10, "code": "ISO940", "name": "IMPLEMENTACIÓN DE E-COMMERCE CON TECNOLOGÍAS PROPIETARIAS Y OPEN SOURCE", "credits": 4, "prereq": "ISO912"}, {"period": 10, "code": "ISO936", "name": "PROYECTO DE SOFTWARE III", "credits": 4, "prereq": "ISO934"}, {"period": 11, "code": "ISO945", "name": "SISTEMAS DE INFORMACIÓN GEOGRÁFICAS", "credits": 3, "prereq": "ISO931"}, {"period": 11, "code": "DER179", "name": "DERECHO APLICADO A LA INFORMÁTICA", "credits": 3, "prereq": ""}, {"period": 11, "code": "ISC835", "name": "COMPUTACIÓN FORENSE Y CIBERSEGURIDAD", "credits": 3, "prereq": "ISO931"}, {"period": 11, "code": "INF610", "name": "AUDITORÍA DE SISTEMAS INFORMÁTICOS", "credits": 3, "prereq": "ISO931"}, {"period": 11, "code": "SOC281", "name": "SEMINARIO DE GRADO", "credits": 3, "prereq": "SOC253 + 80% de créditos aprobados"}, {"period": 12, "code": "TFG100", "name": "TRABAJO FINAL", "credits": 6, "prereq": "SOC281 + 92% de créditos aprobados"}, {"period": "R", "code": "ENG001", "name": "INGLÉS I", "credits": 0, "prereq": "", "supplemental": true}, {"period": "R", "code": "ENG002", "name": "INGLÉS II", "credits": 0, "prereq": "ENG001", "supplemental": true}, {"period": "R", "code": "ENG003", "name": "INGLÉS III", "credits": 0, "prereq": "ENG002", "supplemental": true}, {"period": "R", "code": "ENG004", "name": "INGLÉS IV", "credits": 0, "prereq": "ENG003", "supplemental": true}, {"period": "R", "code": "ENG005", "name": "INGLÉS V", "credits": 0, "prereq": "ENG004", "supplemental": true}, {"period": "R", "code": "ENG006", "name": "INGLÉS VI", "credits": 0, "prereq": "ENG005", "supplemental": true}, {"period": "R", "code": "ENG007", "name": "INGLÉS VII", "credits": 0, "prereq": "ENG006", "supplemental": true}, {"period": "R", "code": "ENG008", "name": "INGLÉS VIII", "credits": 0, "prereq": "ENG007", "supplemental": true}, {"period": "R", "code": "ODEP", "name": "OPTATIVA DE DEPORTE", "credits": 0, "prereq": "", "supplemental": true}, {"period": "R", "code": "PAS261", "name": "PASANTÍA EMPRESARIAL", "credits": 0, "prereq": "", "supplemental": true}, {"period": "E", "code": "ISO122", "name": "DIRECCIÓN DE PROYECTOS INFORMÁTICOS", "credits": 3, "prereq": "ISC936", "elective": true}, {"period": "E", "code": "ADM202", "name": "TÓPICOS DE EMPRENDIMIENTOS GLOBALES", "credits": 3, "prereq": "59% de créditos aprobados", "elective": true}, {"period": "E", "code": "ADM537", "name": "DESIGN THINKING", "credits": 3, "prereq": "ADM202", "elective": true}, {"period": "E", "code": "ADM538", "name": "LABORATORIO DE EMPRENDIMIENTO", "credits": 3, "prereq": "ADM537", "elective": true}, {"period": "E", "code": "ADM103", "name": "FUNDAMENTOS DE ADMINISTRACIÓN", "credits": 3, "prereq": "59% de créditos aprobados", "elective": true}, {"period": "E", "code": "ADM536", "name": "CREACIÓN E INNOVACIÓN DE NEGOCIOS", "credits": 3, "prereq": "59% de créditos aprobados", "elective": true}, {"period": "E", "code": "ADM540", "name": "LIDERAZGO Y HABILIDADES DIRECTIVAS", "credits": 3, "prereq": "59% de créditos aprobados", "elective": true}, {"period": "E", "code": "ISO110", "name": "TIC INCLUSIVAS", "credits": 3, "prereq": "67% de créditos aprobados", "elective": true}, {"period": "E", "code": "ISO112", "name": "INGENIERÍA TELEMÁTICA", "credits": 3, "prereq": "67% de créditos aprobados", "elective": true}, {"period": "E", "code": "ISO114", "name": "GESTIÓN DE PROCESOS", "credits": 3, "prereq": "67% de créditos aprobados", "elective": true}, {"period": "E", "code": "ISO116", "name": "RECONOCIMIENTO DE PATRONES", "credits": 3, "prereq": "73% de créditos aprobados", "elective": true}, {"period": "E", "code": "ISO118", "name": "NANOTECNOLOGÍA", "credits": 3, "prereq": "73% de créditos aprobados", "elective": true}, {"period": "E", "code": "ISO120", "name": "BIOINFORMÁTICA", "credits": 3, "prereq": "73% de créditos aprobados", "elective": true}];
+let CORE_TOTAL_CREDITS=217;
+const DEFAULT=[
+  {id:"mat-lu",code:"MAT127",name:"Matemática Superior para Ingeniería",credits:5,professor:"Patricia Penélope Sant…",modality:"Presencial",place:"",day:"Lunes",start:"10:01",end:"13:00",possible:false,blockLabel:"",labFee:false},
+  {id:"iso-lu",code:"ISO200",name:"Programación y Estructuras de Datos",credits:5,professor:"Delby Ismael Acosta Ta…",modality:"Presencial",place:"Laboratorio Tecnología",day:"Lunes",start:"17:01",end:"19:00",possible:false,blockLabel:"",labFee:true},
+  {id:"esp-ma",code:"ESP106",name:"Redacción de Textos Discursivos I",credits:3,professor:"Victoria Engracia Paulin…",modality:"Presencial",place:"",day:"Martes",start:"10:01",end:"13:00",possible:false,blockLabel:"",labFee:false},
+  {id:"psi-ma",code:"SOC101",name:"Introducción a la Psicología",credits:3,professor:"Mercedes Oricel Báez…",modality:"Virtual",place:"",day:"Martes",start:"17:01",end:"19:00",possible:false,blockLabel:"",labFee:false},
+  {id:"amb-ma",code:"SOC043",name:"Gestión Ambiental",credits:2,professor:"Evelyn Sánchez Paniag…",modality:"Presencial",place:"",day:"Martes",start:"20:01",end:"22:00",possible:true,blockLabel:"",labFee:false},
+  {id:"mat-mi",code:"MAT127",name:"Matemática Superior para Ingeniería",credits:5,professor:"Patricia Penélope Sant…",modality:"Presencial",place:"",day:"Miércoles",start:"11:01",end:"13:00",possible:false,blockLabel:"",labFee:false},
+  {id:"eng-mi",code:"ENG002",name:"Inglés II",credits:0,professor:"Victor Guarionex Suero…",modality:"Presencial",place:"",day:"Miércoles",start:"14:01",end:"17:00",possible:false,blockLabel:"Requisito complementario",labFee:false},
+  {id:"soc-ju",code:"SOC200",name:"Introducción a la Sociología",credits:3,professor:"Dalia Yocayra González…",modality:"Presencial",place:"",day:"Jueves",start:"08:01",end:"11:00",possible:false,blockLabel:"",labFee:false},
+  {id:"iso-ju",code:"ISO200",name:"Programación y Estructuras de Datos",credits:5,professor:"Delby Ismael Acosta Ta…",modality:"Presencial",place:"Laboratorio Tecnología",day:"Jueves",start:"19:01",end:"22:00",possible:false,blockLabel:"",labFee:true}
+];
+const DAYS=["Lunes","Martes","Miércoles","Jueves","Viernes","Sábado","Domingo"];
+const STORE="horario-cuatrimestre-v3";
+const THEME="horario-theme-v3";
+const COST_STORE="horario-costos-v1";
+const PERIOD_STORE="horario-periodo-v1";
+const HISTORY_STORE="horario-historial-cifrado-v1";
+const SYNC_STORE="horario-cloud-sync-v1";
+const SYNC_SESSION_STORE="horario-cloud-session-v1";
+const LOCAL_CHANGE_STORE="horario-last-change-v1";
+const APP_SESSION_STORE="unapec-planner-session-v7";
+const APP_CACHE_PREFIX="unapec-planner-cache-v7:";
+const SUPABASE_URL="https://bylrmglkyfhtcomlqjnw.supabase.co";
+const SUPABASE_KEY="sb_publishable_IkgeAdebu-vRa9wtxMeYJw_3Ax98q0m";
+const LOGIN_DOMAIN="planner.unapec.app";
+const USER_ADMIN_FUNCTION="/functions/v1/planner-user-admin";
+const PROFILE_API_FUNCTION="/functions/v1/planner-profile-api";
+const PUBLIC_AUTH_FUNCTION="/functions/v1/planner-public-auth";
+const SHARE_API_FUNCTION="/functions/v1/planner-share-api";
+const SALT="6bNVw6GRPA6nJ7tGWy/u/w==",HASH="2+OienMSk1zJOZoS/QvOOBmIg5l5xpYN/qaBqH8yo1k=",ITER=310000;
+const HISTORY_SALT="BLy5OCwcZ3wF9MJTcR4a9A==";
+
+let data=loadData();
+let costConfig=loadCost();
+let academicPeriod=loadAcademicPeriod();
+let editId=null;
+let unlocked=false;
+let attempts=0,lockUntil=0,authTarget="admin";
+let historyKey=null,historyData=[],scheduleArchives=[],historyEditId=null;
+let appSession=loadAppSession(),currentUser=null,syncBusy=false,syncTimer=null,lastSyncAt=0,historyAccessUntil=0;
+let privateKey=null,userProfile=null,lastSharedSyncAt=0,sharedSyncBusy=false;
+let managedUser=null,managedSchedule=[],managedHistory=[],managedArchives=[],managedEditIndex=-1,managedHistoryEditIndex=-1;
+let currentPensumMeta=null,lastSharePreview=null;
+let legacyInitialState=null;
+
+const $=s=>document.querySelector(s);
+const $$=s=>[...document.querySelectorAll(s)];
+
+function cloneDefaults(){return JSON.parse(JSON.stringify(DEFAULT))}
+function pCourse(code){return PENSUM.find(x=>x.code===code)}
+function migrateItem(x){
+  const y={...x};
+  if(y.code==="SOF200") y.code="ISO200";
+  const p=pCourse(y.code);
+  if(y.credits===undefined||y.credits===null) y.credits=p?p.credits:0;
+  if(y.labFee===undefined) y.labFee=(y.code==="ISO200"&&String(y.place||"").toLowerCase().includes("laboratorio"));
+  if(y.blockLabel===undefined) y.blockLabel="";
+  return y
+}
+function loadData(){
+  try{
+    const raw=localStorage.getItem(STORE);
+    if(!raw)return cloneDefaults();
+    const arr=JSON.parse(raw);
+    return Array.isArray(arr)?arr.map(migrateItem):cloneDefaults()
+  }catch{return cloneDefaults()}
+}
+function save(){localStorage.setItem(STORE,JSON.stringify(data));markLocalChange();saveUserCache();queueCloudSync()}
+function loadCost(){
+  const def={creditRate:2415,techFee:3990,labFeeRate:1050,cardFee:550,includeTech:true,includeCard:false};
+  try{return {...def,...JSON.parse(localStorage.getItem(COST_STORE)||"{}")}}catch{return def}
+}
+function saveCost(){localStorage.setItem(COST_STORE,JSON.stringify(costConfig));markLocalChange();saveUserCache();queueCloudSync()}
+function loadAcademicPeriod(){
+  const def={label:"",start:"",end:""};
+  try{return {...def,...JSON.parse(localStorage.getItem(PERIOD_STORE)||"{}")}}catch{return def}
+}
+function saveAcademicPeriod(){
+  academicPeriod={label:$("#currentPeriod")?.value.trim()||academicPeriod.label||"",start:$("#currentPeriodStart")?.value||"",end:$("#currentPeriodEnd")?.value||""};
+  localStorage.setItem(PERIOD_STORE,JSON.stringify(academicPeriod));markLocalChange();saveUserCache();queueCloudSync();renderPeriod();render()
+}
+function loadAcademicPeriodInputs(){
+  if(!$("#currentPeriod"))return;
+  $("#currentPeriod").value=academicPeriod.label||"";
+  $("#currentPeriodStart").value=academicPeriod.start||"";
+  $("#currentPeriodEnd").value=academicPeriod.end||""
+}
+function renderPeriod(){
+  const chip=$("#periodChip");if(!chip)return;
+  chip.textContent=academicPeriod.label?`📆 Periodo: ${academicPeriod.label}`:"📆 Periodo: Sin definir";
+  chip.title=[academicPeriod.start,academicPeriod.end].filter(Boolean).join(" → ")
+}
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#039;"}[c]))}
+function mins(t){const[h,m]=t.split(":").map(Number);return h*60+m}
+function fmt(t){const[h,m]=t.split(":").map(Number),ap=h>=12?"PM":"AM";return `${h%12||12}:${String(m).padStart(2,"0")} ${ap}`}
+function money(n){return new Intl.NumberFormat("es-DO",{style:"currency",currency:"DOP",maximumFractionDigits:0}).format(Number(n)||0).replace("DOP","RD$")}
+function duration(m){
+  if(m<=0)return "0 min";
+  const h=Math.floor(m/60),r=m%60;
+  return `${h?`${h} h${r?" ":""}`:""}${r?`${r} min`:""}`.trim()
+}
+function uniqueCourses(){
+  const m=new Map();
+  for(const x of data)if(!m.has(x.code))m.set(x.code,x);
+  return [...m.values()]
+}
+function totalCredits(){return uniqueCourses().reduce((s,x)=>s+(Number(x.credits)||0),0)}
+function labCourses(){return uniqueCourses().filter(u=>data.some(x=>x.code===u.code&&x.labFee))}
+function totalCost(){
+  const credits=totalCredits();
+  return credits*costConfig.creditRate+(costConfig.includeTech?costConfig.techFee:0)+labCourses().length*costConfig.labFeeRate+(costConfig.includeCard?costConfig.cardFee:0)
+}
+function conflicts(){
+  const out=[];
+  for(const d of DAYS){
+    const a=data.filter(x=>x.day===d).sort((x,y)=>mins(x.start)-mins(y.start));
+    for(let i=0;i<a.length;i++)for(let j=i+1;j<a.length;j++)
+      if(mins(a[j].start)<mins(a[i].end)&&mins(a[i].start)<mins(a[j].end))out.push([a[i],a[j]])
+  }
+  return out
+}
+function gapsForDay(items){
+  const sorted=[...items].sort((a,b)=>mins(a.start)-mins(b.start));
+  const out=new Map();
+  for(let i=0;i<sorted.length;i++){
+    if(i===sorted.length-1){out.set(sorted[i].id,{type:"last",minutes:null,next:null});continue}
+    const gap=mins(sorted[i+1].start)-mins(sorted[i].end);
+    out.set(sorted[i].id,{type:gap<0?"conflict":"gap",minutes:gap,next:sorted[i+1]})
+  }
+  return out
+}
+function totalGapMinutes(){
+  let total=0;
+  for(const d of DAYS){
+    const g=gapsForDay(data.filter(x=>x.day===d));
+    for(const v of g.values())if(v.type==="gap"&&v.minutes>0)total+=v.minutes
+  }
+  return total
+}
+function render(){
+  renderPeriod();
+  const cf=conflicts();
+  $("#conflictBanner").classList.toggle("show",cf.length>0);
+  $("#conflictBanner").textContent=cf.length?`⚠️ Hay ${cf.length} choque(s) de horario. Revisa el planificador.`:"";
+  $("#conflictChip").textContent=cf.length?`⚠️ ${cf.length} choque(s)`:"✅ Sin choques";
+
+  $("#metricCredits").textContent=totalCredits();
+  $("#metricCost").textContent=money(totalCost());
+  $("#metricGap").textContent=duration(totalGapMinutes());
+  $("#metricCourses").textContent=uniqueCourses().length;
+
+  $("#schedule").innerHTML=DAYS.map(day=>{
+    const items=data.filter(x=>x.day===day).sort((a,b)=>mins(a.start)-mins(b.start));
+    if(!items.length)return `<article class="day free"><div class="daylabel">📅 <strong>${day.toUpperCase()}</strong></div><div class="classes">🌴 Libre</div></article>`;
+    const gapMap=gapsForDay(items);
+    return `<article class="day"><div class="daylabel">📅 <strong>${day.toUpperCase()}</strong><small>${items.length} ${items.length===1?"clase":"clases"}</small></div>
+      <div class="classes">${items.map(x=>{
+        const cls=x.possible?"warning":x.modality==="Virtual"?"virtual":"";
+        const badge=x.possible?'<div class="badge warn">⚠️ Posible cambio de horario</div>':x.modality==="Virtual"?'<div class="badge virtual">💻 Clase virtual</div>':"";
+        const g=gapMap.get(x.id);
+        let gapHtml="";
+        if(g.type==="last")gapHtml=`<div class="gap last">🏁 Última clase del día</div>`;
+        else if(g.type==="conflict")gapHtml=`<div class="gap conflict">⚠️ Choque de ${duration(Math.abs(g.minutes))} con ${esc(g.next.code)}</div>`;
+        else gapHtml=`<div class="gap">⏳ Brecha después: ${duration(g.minutes)} · próxima: ${esc(g.next.code)}</div>`;
+        return `<article class="cardx ${cls}">
+          <div class="time">🕒 ${fmt(x.start)} – ${fmt(x.end)}</div>
+          <div class="course-top"><div><div class="code">${esc(x.code)}</div><div class="name">${esc(x.name)}</div></div><span class="credit-pill">${Number(x.credits)||0} cr</span></div>
+          <div class="meta">
+            <div>👤 <b>Profesor/a:</b> ${esc(x.professor)}</div>
+            ${(x.nrc!==undefined&&x.nrc!=="")|| (x.section!==undefined&&x.section!=="") ? `<div>🧾 <b>NRC / Sección:</b> ${x.nrc!==undefined&&x.nrc!==""?esc(x.nrc):"—"} / ${x.section!==undefined&&x.section!==""?esc(x.section):"—"}</div>` : ""}
+            <div>${x.modality==="Virtual"?"💻":"📍"} <b>Modalidad:</b> ${esc(x.modality)}</div>
+            ${x.place?`<div>🏫 <b>Lugar:</b> ${esc(x.place)}</div>`:""}
+            ${x.blockLabel?`<div>🏷️ ${esc(x.blockLabel)}</div>`:""}
+          </div>${gapHtml}${badge}
+        </article>`
+      }).join("")}</div></article>`
+  }).join("");
+
+  const daysWith=new Set(data.map(x=>x.day)).size;
+  const counts=DAYS.map(d=>[d,data.filter(x=>x.day===d).length]),max=Math.max(...counts.map(x=>x[1]),0);
+  const busiest=counts.filter(x=>x[1]===max&&max>0).map(x=>x[0]).join(", ")||"—";
+  const free=counts.filter(x=>x[1]===0).map(x=>x[0]).join(", ")||"Ninguno";
+  $("#summary").innerHTML=`
+    <div class="sumrow"><div class="sumicon">📚</div><div>Materias diferentes: <b>${uniqueCourses().length}</b></div></div>
+    <div class="sumrow"><div class="sumicon">🎓</div><div>Créditos seleccionados: <b>${totalCredits()}</b></div></div>
+    <div class="sumrow"><div class="sumicon">🗓️</div><div>Bloques semanales: <b>${data.length}</b></div></div>
+    <div class="sumrow"><div class="sumicon">⏳</div><div>Brecha semanal: <b>${duration(totalGapMinutes())}</b></div></div>
+    <div class="sumrow"><div class="sumicon">⭐</div><div>Día más cargado: <b>${esc(busiest)}</b></div></div>
+    <div class="sumrow"><div class="sumicon">🌴</div><div>Días libres: <b>${esc(free)}</b></div></div>
+    <div class="sumrow"><div class="sumicon">🛡️</div><div>Choques: <b>${cf.length||"Ninguno"}</b></div></div>`;
+
+  renderCost();
+  const possible=data.filter(x=>x.possible);
+  $("#changePanel").classList.toggle("hidden",!possible.length);
+  if(possible.length)$("#changeBody").innerHTML=possible.map(x=>`<div style="margin-bottom:16px"><h3>${esc(x.code)} — ${esc(x.name)}</h3><p>${esc(x.day)}, ${fmt(x.start)} – ${fmt(x.end)}</p><div class="meta"><div>👤 <b>Profesor/a:</b> ${esc(x.professor)}</div><div>📍 <b>Modalidad:</b> ${esc(x.modality)}</div><div>🎓 <b>Créditos:</b> ${Number(x.credits)||0}</div></div><div class="status">Estado: pendiente / posible ajuste</div></div>`).join("");
+  if(unlocked)renderEditor(); if(currentPensumMeta)validateScheduleCodes()
+}
+function renderCost(){
+  const c=totalCredits(),lab=labCourses().length;
+  const tuition=c*costConfig.creditRate,tech=costConfig.includeTech?costConfig.techFee:0,labTotal=lab*costConfig.labFeeRate,card=costConfig.includeCard?costConfig.cardFee:0;
+  $("#costBody").innerHTML=`<div style="font-size:.78rem;color:var(--muted);font-weight:800">TOTAL ESTIMADO</div><div class="cost-total">${money(tuition+tech+labTotal+card)}</div>
+    <div class="costline"><span>${c} créditos × ${money(costConfig.creditRate)}</span><b>${money(tuition)}</b></div>
+    <div class="costline"><span>Recursos tecnológicos</span><b>${money(tech)}</b></div>
+    <div class="costline"><span>LTEC (${lab} materia${lab===1?"":"s"})</span><b>${money(labTotal)}</b></div>
+    <div class="costline"><span>Servicio de carnet</span><b>${money(card)}</b></div>
+    <div class="costnote">Estimado con tarifas guardadas en la configuración. El monto oficial puede incluir o excluir cargos según tu situación académica.</div>`;
+  const p=$("#costPreview");
+  if(p)p.innerHTML=`<b>Vista previa:</b> ${c} créditos · ${lab} materia(s) LTEC · <b>${money(tuition+tech+labTotal+card)}</b>`
+}
+function renderEditor(){
+  const sorted=[...data].sort((a,b)=>DAYS.indexOf(a.day)-DAYS.indexOf(b.day)||mins(a.start)-mins(b.start));
+  $("#editor").innerHTML=sorted.length?sorted.map(x=>`<div class="erow">
+    <div><div class="etitle">${esc(x.code)} — ${esc(x.name)}</div><div class="esub">${esc(x.professor)}</div></div>
+    <div class="mbadges"><span class="mbadge">${esc(x.day)}</span><span class="mbadge">${fmt(x.start)}–${fmt(x.end)}</span><span class="mbadge">${x.credits} cr</span>${x.nrc!==undefined&&x.nrc!==""?`<span class="mbadge">NRC ${esc(x.nrc)}</span>`:""}${x.section!==undefined&&x.section!==""?`<span class="mbadge">Sec. ${esc(x.section)}</span>`:""}<span class="mbadge">${esc(x.modality)}</span>${x.labFee?'<span class="mbadge">🧪 LTEC</span>':""}${x.possible?'<span class="mbadge">⚠️ Posible cambio</span>':""}</div>
+    <div class="rowactions"><button class="btn small edit" data-id="${x.id}" type="button">Editar</button><button class="btn danger small del" data-id="${x.id}" type="button">Eliminar</button></div>
+  </div>`).join(""):`<div style="padding:20px;text-align:center;color:var(--muted)">No hay materias.</div>`;
+  $$(".edit").forEach(b=>b.addEventListener("click",()=>openCourse(b.dataset.id)));
+  $$(".del").forEach(b=>b.addEventListener("click",()=>deleteCourse(b.dataset.id)))
+}
+function normalizeSearch(v){
+  return String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim()
+}
+function courseSearchScore(course,q){
+  if(!q)return 0;
+  const code=normalizeSearch(course.code),name=normalizeSearch(course.name),query=normalizeSearch(q);
+  if(code===query)return 100;
+  if(code.startsWith(query))return 90;
+  if(name===query)return 85;
+  if(name.startsWith(query))return 75;
+  const words=query.split(/\s+/).filter(Boolean);
+  if(words.every(w=>code.includes(w)||name.includes(w)))return 65;
+  if(code.includes(query))return 60;
+  if(name.includes(query))return 55;
+  return -1
+}
+function renderQuickFinder(){
+  const input=$("#quickCourseSearch"),periodEl=$("#quickCoursePeriod"),out=$("#quickCourseResults");
+  if(!input||!out)return;
+  const q=input.value.trim(),period=periodEl.value;
+  let rows=PENSUM.filter(x=>period==="all"||String(x.period)===period);
+  if(q)rows=rows.map(x=>({x,score:courseSearchScore(x,q)})).filter(o=>o.score>=0).sort((a,b)=>b.score-a.score||String(a.x.period).localeCompare(String(b.x.period))).map(o=>o.x);
+  else rows=rows.slice(0,10);
+  rows=rows.slice(0,12);
+  if(!rows.length){out.innerHTML='<div class="quick-empty">No encontré materias con esa búsqueda. Prueba con menos palabras o con el código.</div>';return}
+  out.innerHTML=rows.map(x=>`<div class="quick-item">
+    <div class="quick-item-main">
+      <div class="quick-item-title"><span>${esc(x.code)}</span><span class="mbadge">${x.credits} cr</span><span class="mbadge">${x.period==="R"?"Requisito":x.period==="E"?"Electiva":"Cuatrimestre "+x.period}</span></div>
+      <div class="quick-item-name">${esc(x.name)}</div>
+      <div class="quick-item-meta">${x.prereq?`Pre-requisito: ${esc(x.prereq)}`:"Sin pre-requisito indicado"}${data.some(d=>d.code===x.code)?" · Ya está en el horario":""}</div>
+    </div>
+    <button class="btn primary small quick-add" data-code="${x.code}" type="button">${data.some(d=>d.code===x.code)?"＋ Otro bloque":"＋ Agregar"}</button>
+  </div>`).join("");
+  $$(".quick-add").forEach(b=>b.addEventListener("click",()=>openCourse(null,b.dataset.code)))
+}
+function renderPensum(){
+  const q=$("#pensumSearch").value.trim(),period=$("#pensumPeriod").value;
+  const rows=PENSUM.filter(x=>(period==="all"||String(x.period)===period)&&(!q||courseSearchScore(x,q)>=0)).sort((a,b)=>q?courseSearchScore(b,q)-courseSearchScore(a,q):0);
+  $("#pensumList").innerHTML=rows.map(x=>`<div class="pcourse">
+    <div><div class="pcourse-title"><span>${esc(x.code)}</span><span class="mbadge">${x.credits} cr</span><span class="mbadge">${x.period==="R"?"Requisito":x.period==="E"?"Electiva":"Cuatrimestre "+x.period}</span></div>
+    <div class="pcourse-name">${esc(x.name)}</div><div class="pcourse-meta">${x.prereq?`Pre-requisito: ${esc(x.prereq)}`:"Sin pre-requisito indicado"}${x.supplemental?" · No suma a los 217 créditos principales":""}</div></div>
+    <button class="btn primary small add-pensum" data-code="${x.code}" type="button">${data.some(d=>d.code===x.code)?"＋ Agregar otro bloque":"＋ Agregar al horario"}</button>
+  </div>`).join("")||`<div style="padding:20px;text-align:center;color:var(--muted)">No se encontraron materias.</div>`;
+  $$(".add-pensum").forEach(b=>b.addEventListener("click",()=>openCourse(null,b.dataset.code)))
+}
+function switchTab(id){
+  $$(".admin-tab").forEach(x=>x.classList.toggle("hidden",x.id!==id));
+  $$(".tabbtn").forEach(x=>x.classList.toggle("active",x.dataset.tab===id));
+  if(id==="scheduleTab"){loadAcademicPeriodInputs();renderQuickFinder()}
+  if(id==="pensumTab")renderPensum();
+  if(id==="costTab"){loadCostInputs();renderCost()}
+}
+function openCourse(id=null,fromPensumCode=null){
+  editId=id;
+  const item=id?data.find(x=>x.id===id):null,p=fromPensumCode?pCourse(fromPensumCode):null;
+  $("#courseTitle").textContent=item?"Editar bloque":p?"Agregar desde el pénsum":"Agregar materia";
+  $("#fCode").value=item?.code||p?.code||"";
+  $("#fCredits").value=item?.credits??p?.credits??0;
+  $("#fNrc").value=item?.nrc??"";
+  $("#fSection").value=item?.section??"";
+  $("#fName").value=item?.name||p?.name||"";
+  $("#fProfessor").value=item?.professor||"";
+  $("#fModality").value=item?.modality||"Presencial";
+  $("#fPlace").value=item?.place||"";
+  $("#fDay").value=item?.day||"Lunes";
+  $("#fStart").value=item?.start||"08:00";
+  $("#fEnd").value=item?.end||"10:00";
+  $("#fBlockLabel").value=item?.blockLabel||"";
+  $("#fPossible").checked=!!item?.possible;
+  $("#fLabFee").checked=!!item?.labFee || (p?.code==="ISO200");
+  $("#courseDialog").showModal()
+}
+function saveCourse(){
+  const code=$("#fCode").value.trim().toUpperCase(),name=$("#fName").value.trim(),professor=$("#fProfessor").value.trim(),start=$("#fStart").value,end=$("#fEnd").value;
+  if(!code||!name||!professor||!start||!end){alert("Completa código, materia, profesor/a y horario.");return}
+  if(mins(end)<=mins(start)){alert("La hora de salida debe ser posterior a la de inicio.");return}
+  const next={id:editId||"c-"+Date.now()+"-"+Math.random().toString(36).slice(2,7),code,name,
+    credits:Number($("#fCredits").value)||0,
+    nrc:$("#fNrc").value.trim(),
+    section:$("#fSection").value.trim(),
+    professor,
+    modality:$("#fModality").value,place:$("#fPlace").value.trim(),day:$("#fDay").value,start,end,blockLabel:$("#fBlockLabel").value.trim(),
+    possible:$("#fPossible").checked,labFee:$("#fLabFee").checked};
+  if(editId)data=data.map(x=>x.id===editId?next:x);else data.push(next);
+  save();$("#courseDialog").close();render();if(!$("#pensumTab").classList.contains("hidden"))renderPensum()
+}
+function deleteCourse(id){
+  const x=data.find(y=>y.id===id);if(!x)return;
+  if(confirm(`¿Eliminar este bloque de ${x.code} — ${x.name}?`)){data=data.filter(y=>y.id!==id);save();render()}
+}
+function loadCostInputs(){
+  $("#creditRate").value=costConfig.creditRate;$("#techFee").value=costConfig.techFee;$("#labFeeRate").value=costConfig.labFeeRate;$("#cardFee").value=costConfig.cardFee;
+  $("#includeTech").checked=costConfig.includeTech;$("#includeCard").checked=costConfig.includeCard
+}
+function readCostInputs(){
+  costConfig={creditRate:Number($("#creditRate").value)||0,techFee:Number($("#techFee").value)||0,labFeeRate:Number($("#labFeeRate").value)||0,cardFee:Number($("#cardFee").value)||0,includeTech:$("#includeTech").checked,includeCard:$("#includeCard").checked};
+  saveCost();render()
+}
+function applyTheme(mode){
+  let resolved=mode;if(mode==="auto")resolved=matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light";
+  document.documentElement.dataset.theme=resolved;$("#themeBtn").textContent=resolved==="dark"?"☀️":"🌙"
+}
+function initTheme(){
+  const saved=localStorage.getItem(THEME)||"auto";applyTheme(saved);
+  matchMedia("(prefers-color-scheme:dark)").addEventListener("change",()=>{if((localStorage.getItem(THEME)||"auto")==="auto")applyTheme("auto")})
+}
+function toggleTheme(){
+  const current=document.documentElement.dataset.theme,next=current==="dark"?"light":"dark";
+  localStorage.setItem(THEME,next);applyTheme(next);
+  if(currentUser){markLocalChange();saveUserCache();queueCloudSync()}
+}
+function preparePrintTheme(){
+  const selected=$("#printTheme").value,current=document.documentElement.dataset.theme||"light";
+  document.documentElement.dataset.printTheme=selected==="current"?current:selected
+}
+async function verifyPassword(){return false}
+async function deriveHistoryKey(){return null}
+function bytesToB64(u){return btoa(String.fromCharCode(...u))}
+function b64ToBytes(s){return Uint8Array.from(atob(s),c=>c.charCodeAt(0))}
+function localChangeKey(){return currentUser?.id?`${LOCAL_CHANGE_STORE}:${currentUser.id}`:LOCAL_CHANGE_STORE}
+function markLocalChange(ts=Date.now()){localStorage.setItem(localChangeKey(),String(ts))}
+function lastLocalChange(){return Number(localStorage.getItem(localChangeKey()))||0}
+function vaultObject(){return {history:historyData,archives:scheduleArchives,version:7}}
+async function encryptHistory(mark=true){
+  if(mark){markLocalChange();saveUserCache();queueCloudSync()}
+}
+async function decryptHistory(){return {history:historyData,archives:scheduleArchives}}
+
+function requestAuth(target){
+  if(!ensureLoggedIn())return;
+  if(target==="admin"){openPlanner();return}
+  if(target==="history"||target==="courses"){
+    window.__historyOpenTarget=target;
+    if(Date.now()<historyAccessUntil){
+      openHistory().then(()=>{if(target==="courses")switchHistoryTab("historyCoursesPane")});
+      return
+    }
+    $("#pin").value="";$("#authmsg").textContent="";
+    $("#authDescription").textContent=target==="courses"
+      ?`Confirma la contraseña de ${currentUser?.username||"tu cuenta"} para ver y editar tus materias cursadas.`
+      :`Confirma la contraseña de ${currentUser?.username||"tu cuenta"} para abrir el expediente.`;
+    $("#authDialog").showModal();setTimeout(()=>$("#pin").focus(),80)
+  }
+}
+async function unlock(){
+  if(!currentUser)return;
+  const password=$("#pin").value;
+  $("#unlockBtn").disabled=true;$("#authmsg").textContent="Verificando…";
+  try{
+    const ok=await reauthenticate(password);
+    if(!ok){$("#authmsg").textContent="Contraseña incorrecta.";return}
+    historyAccessUntil=Date.now()+10*60*1000;
+    $("#pin").value="";$("#authmsg").textContent="";$("#authDialog").close();
+    await openHistory();
+    if(window.__historyOpenTarget==="courses")switchHistoryTab("historyCoursesPane");
+    window.__historyOpenTarget=null
+  }catch(e){$("#authmsg").textContent=e.message||"No se pudo verificar."}
+  finally{$("#unlockBtn").disabled=false}
+}
+function lockAll(){
+  historyAccessUntil=0;
+  ["adminDialog","historyDialog","historyEditDialog","archiveDialog"].forEach(id=>{const d=$("#"+id);if(d&&d.open)d.close()})
+}
+async function openHistory(){
+  if(!ensureLoggedIn())return;
+  renderHistory();renderCloudStatus();$("#historyDialog").showModal()
+}
+function switchHistoryTab(id){
+  $$(".history-pane").forEach(x=>x.classList.toggle("hidden",x.id!==id));
+  $$(".history-tab").forEach(x=>x.classList.toggle("active",x.dataset.historyTab===id));
+  if(id==="historySchedulesPane")renderArchives();
+  if(id==="historyTermsPane")renderTermIndices();
+  if(id==="historySyncPane"){renderCloudStatus()}
+}
+function gradePoints(value,status=""){
+  const s=String(value??"").trim().toUpperCase();
+  const st=String(status||"").toUpperCase();
+  if(["RETIRADA","EXONERADA","EQUIVALENCIA","CONVALIDADA","EN CURSO"].includes(st))return null;
+  if(st==="FN"||s==="FN")return 0;
+  if(["A","B","C","D","F"].includes(s))return {A:4,B:3,C:2,D:1,F:0}[s];
+  const n=Number(s.replace(",","."));
+  if(!Number.isFinite(n)||n<0||n>100)return null;
+  if(n>=90)return 4;if(n>=80)return 3;if(n>=70)return 2;if(n>=60)return 1;return 0
+}
+function recordOrder(x){
+  const d=Date.parse(x.termStart||"");return Number.isFinite(d)?d:Number(x.created)||0
+}
+function latestIndexRecords(){
+  const eligible=historyData.filter(x=>gradePoints(x.grade,x.status)!==null&&Number(x.credits)>0);
+  const m=new Map();
+  for(const x of eligible){
+    const prev=m.get(x.code);
+    if(!prev||recordOrder(x)>=recordOrder(prev))m.set(x.code,x)
+  }
+  return [...m.values()]
+}
+function calcIndex(records){
+  let num=0,den=0;
+  for(const x of records){
+    const p=gradePoints(x.grade,x.status),cr=Number(x.credits)||0;
+    if(p===null||cr<=0)continue;num+=p*cr;den+=cr
+  }
+  return {index:den?num/den:null,quality:num,credits:den}
+}
+function approvedCredits(){
+  const pass=["APROBADA","CONVALIDADA","EQUIVALENCIA","EXONERADA"];
+  const m=new Map();
+  for(const x of historyData){
+    if(!pass.includes(String(x.status||"").toUpperCase()))continue;
+    const prev=m.get(x.code);if(!prev||recordOrder(x)>=recordOrder(prev))m.set(x.code,x)
+  }
+  return [...m.values()].reduce((s,x)=>s+(Number(x.credits)||0),0)
+}
+function performanceLevel(idx){
+  if(idx===null)return {name:"Sin datos",cls:"",official:"Sin datos suficientes"};
+  if(idx<1)return {name:"Crítico",cls:"level-critical",official:"Prueba Académica"};
+  if(idx<2)return {name:"Bajo",cls:"level-warning",official:"Prueba Académica"};
+  if(idx<2.5)return {name:"Normal",cls:"level-ok",official:"Normal"};
+  if(idx<3)return {name:"Intermedio",cls:"level-ok",official:"Normal"};
+  if(idx<3.4)return {name:"Alto",cls:"level-ok",official:"Normal"};
+  if(idx<=3.65)return {name:"Cum Laude",cls:"level-honor",official:"Normal"};
+  if(idx<=3.85)return {name:"Magna Cum Laude",cls:"level-honor",official:"Normal"};
+  return {name:"Summa Cum Laude",cls:"level-honor",official:"Normal"}
+}
+function honorProjection(idx){
+  if(idx===null)return "Sin proyección";
+  if(idx>=3.86)return "Summa Cum Laude";
+  if(idx>=3.66)return "Magna Cum Laude";
+  if(idx>=3.40)return "Cum Laude";
+  return "Sin rango de honor por índice"
+}
+function nextHonorText(calc){
+  if(calc.index===null)return "Agrega calificaciones para ver tu meta.";
+  const idx=calc.index;
+  let target=null,label="";
+  if(idx<3.40){target=3.40;label="Cum Laude"}
+  else if(idx<3.66){target=3.66;label="Magna Cum Laude"}
+  else if(idx<3.86){target=3.86;label="Summa Cum Laude"}
+  else return "Ya estás dentro del rango más alto de honor por índice.";
+  const diff=(target-idx).toFixed(2);
+  const remaining=Math.max(0,CORE_TOTAL_CREDITS-approvedCredits());
+  if(!remaining)return `Te faltan ${diff} puntos de índice para el umbral de ${label}.`;
+  const needed=(target*(calc.credits+remaining)-calc.quality)/remaining;
+  const estimate=needed<=4?`Con ${remaining} créditos pendientes, el promedio de puntos de calidad requerido sería aprox. ${Math.max(0,needed).toFixed(2)}/4.00.`:`Con los créditos pendientes registrados, alcanzar ese umbral requeriría más de 4.00 de promedio; revisa las notas/creditos ingresados.`;
+  return `Meta siguiente: ${label} (${target.toFixed(2)}). Brecha actual: ${diff}. ${estimate}`
+}
+function termGroups(){
+  const m=new Map();
+  for(const x of historyData){
+    const key=(x.term||"Sin periodo").trim()||"Sin periodo";
+    if(!m.has(key))m.set(key,[]);
+    m.get(key).push(x)
+  }
+  return [...m.entries()].map(([term,records])=>{
+    const c=calcIndex(records),date=Math.max(...records.map(recordOrder),0);
+    return {term,records,calc:c,date}
+  }).sort((a,b)=>b.date-a.date)
+}
+function countProbationTerms(){
+  return termGroups().filter(t=>t.calc.index!==null&&t.calc.index<2).length
+}
+function renderHistory(){
+  const calc=calcIndex(latestIndexRecords()),credits=approvedCredits(),progress=Math.min(100,(credits/CORE_TOTAL_CREDITS)*100),lvl=performanceLevel(calc.index);
+  $("#histIndex").textContent=calc.index===null?"—":calc.index.toFixed(2);
+  $("#histLevel").textContent=lvl.name;
+  $("#histCredits").textContent=credits;
+  $("#histProgress").textContent=progress.toFixed(1)+"%";
+  $("#indexBig").textContent=calc.index===null?"—":calc.index.toFixed(2);
+  $("#indexOfficialCondition").textContent=calc.index===null?"Sin datos suficientes":`${lvl.official} · ${lvl.name}`;
+  $("#indexExplanation").textContent=calc.index===null?"El índice se calcula con el valor numérico de la calificación × créditos.":"Acumulado estimado usando la última tentativa registrada de cada materia con valor de índice.";
+  const pill=$("#indexLevelPill");pill.className=`level-pill ${lvl.cls}`;pill.textContent=calc.index===null?"Sin clasificación":lvl.name;
+  $("#degreeProgressBar").style.width=progress+"%";
+  $("#degreeProgressText").textContent=`${credits} / ${CORE_TOTAL_CREDITS} créditos aprobados`;
+  $("#degreeRemaining").textContent=`${Math.max(0,CORE_TOTAL_CREDITS-credits)} pendientes`;
+  $("#honorProjection").textContent=honorProjection(calc.index);
+  $("#honorNextText").textContent=nextHonorText(calc);
+
+  const probation=countProbationTerms();
+  const failed=historyData.filter(x=>["REPROBADA","FN"].includes(String(x.status||"").toUpperCase())).length;
+  const withdrawals=historyData.filter(x=>String(x.status||"").toUpperCase()==="RETIRADA").length;
+  const remaining=Math.max(0,CORE_TOTAL_CREDITS-credits);
+  const passedCodes=new Set(historyData.filter(x=>["APROBADA","CONVALIDADA","EQUIVALENCIA","EXONERADA"].includes(String(x.status||"").toUpperCase())).map(x=>x.code));
+  const unlockedCourses=PENSUM.filter(x=>!x.supplemental&&!x.elective&&x.prereq&&!String(x.prereq).includes("%")&&String(x.prereq).split("+").every(k=>passedCodes.has(k.trim()))).length;
+  const insights=[
+    `🎓 Progreso: <b>${progress.toFixed(1)}%</b> del plan principal (${credits} aprobados; ${remaining} pendientes).`,
+    calc.index===null?`📈 Índice: todavía no hay suficientes calificaciones con valor numérico.`:`📈 Índice acumulado estimado: <b>${calc.index.toFixed(2)}</b>. Condición oficial estimada: <b>${lvl.official}</b>.`,
+    probation?`⚠️ Tienes <b>${probation}</b> cuatrimestre(s) registrados con índice menor de 2.00. La cuarta condición de prueba académica implica baja académica según la normativa vigente.`:`✅ No aparecen cuatrimestres registrados por debajo de 2.00.`,
+    failed?`📝 Hay <b>${failed}</b> registro(s) de reprobación/FN en tu historial local.`:`✅ No aparecen reprobaciones/FN registradas.`,
+    withdrawals?`↩️ Retiros registrados: <b>${withdrawals}</b>.`:`↩️ No hay retiros registrados.`,
+    `🔓 Materias con prerrequisitos simples ya satisfechos en el catálogo local: <b>${unlockedCourses}</b>.`
+  ];
+  $("#academicInsights").innerHTML=insights.map(x=>`<div class="insight">${x}</div>`).join("");
+
+  const sorted=[...historyData].sort((a,b)=>recordOrder(b)-recordOrder(a));
+  $("#historyList").innerHTML=sorted.length?sorted.map(x=>{
+    const gp=gradePoints(x.grade,x.status);
+    return `<div class="history-row">
+      <div>
+        <div class="etitle">${esc(x.code)} — ${esc(x.name)}</div>
+        <div class="esub">${esc(x.term||"Sin periodo")} · ${x.credits} cr · ${esc(x.status)}</div>
+        ${x.termStart?`<div class="esub">Inicio: ${esc(x.termStart)}</div>`:""}
+        ${x.professor?`<div class="esub">Profesor/a: ${esc(x.professor)}</div>`:""}
+        ${x.notes?`<div class="esub">${esc(x.notes)}</div>`:""}
+      </div>
+      <div style="text-align:right">
+        <div class="grade">${esc(x.grade||"—")}</div>
+        <div class="grade-points">${gp===null?"No aplica al índice":gp.toFixed(0)+" / 4 puntos"}</div>
+        <div class="rowactions" style="margin-top:7px"><button class="btn small hist-edit" data-id="${x.id}" type="button">Editar</button><button class="btn danger small hist-del" data-id="${x.id}" type="button">Eliminar</button></div>
+      </div>
+    </div>`
+  }).join(""):`<div style="padding:24px;text-align:center;color:var(--muted)">Todavía no hay materias cursadas registradas.</div>`;
+  $$(".hist-edit").forEach(b=>b.addEventListener("click",()=>openHistoryEdit(b.dataset.id)));
+  $$(".hist-del").forEach(b=>b.addEventListener("click",()=>deleteHistory(b.dataset.id)));
+  renderArchives();renderTermIndices();renderCloudStatus()
+}
+function renderTermIndices(){
+  const groups=termGroups();
+  $("#termIndexList").innerHTML=groups.length?groups.map(t=>{
+    const lvl=performanceLevel(t.calc.index);
+    return `<div class="term-index-row"><div><div class="etitle">${esc(t.term)}</div><div class="esub">${t.records.length} registro(s) · ${t.calc.credits} créditos con valor de índice</div><div class="esub">${t.calc.index===null?"Sin índice calculable":`Condición estimada: ${lvl.official} · ${lvl.name}`}</div></div><div class="term-index-value">${t.calc.index===null?"—":t.calc.index.toFixed(2)}</div></div>`
+  }).join(""):`<div style="padding:24px;text-align:center;color:var(--muted)">No hay cuatrimestres con materias registradas.</div>`
+}
+function renderArchives(){
+  const sorted=[...scheduleArchives].sort((a,b)=>(Date.parse(b.start)||b.created||0)-(Date.parse(a.start)||a.created||0));
+  $("#archiveList").innerHTML=sorted.length?sorted.map(a=>{
+    const unique=new Map();for(const x of a.schedule||[])if(!unique.has(x.code))unique.set(x.code,x);
+    const credits=[...unique.values()].reduce((s,x)=>s+(Number(x.credits)||0),0);
+    const days=DAYS.map(d=>[d,(a.schedule||[]).filter(x=>x.day===d).sort((x,y)=>mins(x.start)-mins(y.start))]).filter(x=>x[1].length);
+    return `<article class="archive-card">
+      <div class="archive-head"><div><div class="archive-title">${esc(a.term)}</div><div class="archive-meta">${a.start?esc(a.start):"Sin fecha"}${a.end?" → "+esc(a.end):""} · ${unique.size} materias · ${credits} cr</div>${a.notes?`<div class="archive-meta">${esc(a.notes)}</div>`:""}</div><span class="mbadge">${money(a.estimatedCost||0)}</span></div>
+      <div class="archive-preview">${days.map(([d,items])=>`<div class="archive-day"><b>${d}</b>${items.map(x=>`<div class="archive-slot">${fmt(x.start)}–${fmt(x.end)} · ${esc(x.code)}${x.nrc!==undefined&&x.nrc!==""?` · NRC ${esc(x.nrc)}`:""}${x.section!==undefined&&x.section!==""?` · Sec. ${esc(x.section)}`:""} · ${esc(x.name)}</div>`).join("")}</div>`).join("")||"<div class='archive-meta'>Horario vacío.</div>"}</div>
+      <div class="archive-actions"><button class="btn small archive-load" data-id="${a.id}" type="button">Usar como horario actual</button><button class="btn danger small archive-del" data-id="${a.id}" type="button">Eliminar</button></div>
+    </article>`
+  }).join(""):`<div style="padding:24px;text-align:center;color:var(--muted)">Aún no has guardado horarios de cuatrimestres anteriores.</div>`;
+  $$(".archive-load").forEach(b=>b.addEventListener("click",()=>loadArchive(b.dataset.id)));
+  $$(".archive-del").forEach(b=>b.addEventListener("click",()=>deleteArchive(b.dataset.id)))
+}
+function openArchiveDialog(){
+  $("#archiveTerm").value=academicPeriod.label||"";
+  $("#archiveStart").value=academicPeriod.start||"";
+  $("#archiveEnd").value=academicPeriod.end||"";
+  $("#archiveNotes").value="";
+  $("#archiveDialog").showModal()
+}
+async function saveArchive(){
+  if(!historyKey){alert("El expediente está bloqueado.");return}
+  const term=$("#archiveTerm").value.trim();if(!term){alert("Escribe el nombre del cuatrimestre.");return}
+  scheduleArchives.push({id:"a-"+Date.now()+"-"+Math.random().toString(36).slice(2,7),term,start:$("#archiveStart").value,end:$("#archiveEnd").value,notes:$("#archiveNotes").value.trim(),academicPeriod:JSON.parse(JSON.stringify(academicPeriod)),schedule:JSON.parse(JSON.stringify(data)),costConfig:JSON.parse(JSON.stringify(costConfig)),estimatedCost:totalCost(),created:Date.now()});
+  await encryptHistory();$("#archiveDialog").close();renderArchives()
+}
+function loadArchive(id){
+  const a=scheduleArchives.find(x=>x.id===id);if(!a)return;
+  if(!confirm(`¿Reemplazar el horario actual por el snapshot "${a.term}"? Se recomienda guardar el actual antes.`))return;
+  data=JSON.parse(JSON.stringify(a.schedule||[]));if(a.costConfig)costConfig={...costConfig,...a.costConfig};if(a.academicPeriod)academicPeriod={...academicPeriod,...a.academicPeriod};localStorage.setItem(PERIOD_STORE,JSON.stringify(academicPeriod));save();saveCost();renderPeriod();render();alert("Horario cargado.")
+}
+async function deleteArchive(id){
+  const a=scheduleArchives.find(x=>x.id===id);if(!a)return;
+  if(confirm(`¿Eliminar el horario archivado "${a.term}"?`)){scheduleArchives=scheduleArchives.filter(x=>x.id!==id);await encryptHistory();renderArchives()}
+}
+function populateHistoryPensum(){
+  $("#hPensum").innerHTML='<option value="">— Seleccionar —</option>'+PENSUM.filter(x=>x.period!=="E").map(x=>`<option value="${x.code}">${x.code} — ${esc(x.name)} (${x.credits} cr)</option>`).join("")
+}
+function openHistoryEdit(id=null){
+  historyEditId=id;const x=id?historyData.find(y=>y.id===id):null;
+  $("#historyEditTitle").textContent=x?"Editar materia cursada":"Agregar materia cursada";
+  $("#hPensum").value="";$("#hCode").value=x?.code||"";$("#hName").value=x?.name||"";$("#hCredits").value=x?.credits??0;$("#hGrade").value=x?.grade||"";
+  $("#hStatus").value=x?.status||"Aprobada";$("#hTerm").value=x?.term||"";$("#hTermStart").value=x?.termStart||"";$("#hProfessor").value=x?.professor||"";$("#hNotes").value=x?.notes||"";
+  $("#historyEditDialog").showModal()
+}
+async function saveHistory(){
+  if(!historyKey){alert("El expediente está bloqueado.");return}
+  const code=$("#hCode").value.trim().toUpperCase(),name=$("#hName").value.trim();if(!code||!name){alert("Completa código y materia.");return}
+  const rec={id:historyEditId||"h-"+Date.now()+"-"+Math.random().toString(36).slice(2,7),code,name,credits:Number($("#hCredits").value)||0,grade:$("#hGrade").value.trim(),status:$("#hStatus").value,term:$("#hTerm").value.trim(),termStart:$("#hTermStart").value,professor:$("#hProfessor").value.trim(),notes:$("#hNotes").value.trim(),created:historyEditId?(historyData.find(x=>x.id===historyEditId)?.created||Date.now()):Date.now()};
+  if(historyEditId)historyData=historyData.map(x=>x.id===historyEditId?rec:x);else historyData.push(rec);
+  await encryptHistory();$("#historyEditDialog").close();renderHistory()
+}
+async function deleteHistory(id){
+  const x=historyData.find(y=>y.id===id);if(!x)return;
+  if(confirm(`¿Eliminar ${x.code} — ${x.name} del historial?`)){historyData=historyData.filter(y=>y.id!==id);await encryptHistory();renderHistory()}
+}
+
+/* ---------- MULTIUSER AUTH + TOTAL CLOUD SYNC V7 ---------- */
+function loadAppSession(){
+  try{return JSON.parse(localStorage.getItem(APP_SESSION_STORE)||"null")}catch{return null}
+}
+function persistAppSession(session,remember=true){
+  appSession=session;
+  if(remember)localStorage.setItem(APP_SESSION_STORE,JSON.stringify(session));
+  else localStorage.removeItem(APP_SESSION_STORE)
+}
+function clearAppSession(){appSession=null;localStorage.removeItem(APP_SESSION_STORE)}
+function syntheticEmail(username){return `${String(username||"").trim().toLowerCase()}@${LOGIN_DOMAIN}`}
+function sessionUser(session=appSession){
+  const u=session?.user;if(!u)return null;
+  return {
+    id:u.id,
+    username:u.user_metadata?.username||String(u.email||"").split("@")[0],
+    displayName:u.user_metadata?.display_name||u.user_metadata?.username||String(u.email||"").split("@")[0],
+    role:u.app_metadata?.planner_role||"user",
+    active:u.app_metadata?.planner_active!==false,
+    vaultKey:u.app_metadata?.planner_vault_key||null,
+    raw:u
+  }
+}
+function isOwner(){return currentUser?.role==="owner"}
+function ensureLoggedIn(){
+  if(currentUser)return true;
+  openAccountDialog();return false
+}
+function setSyncBadge(text,state=""){
+  const el=$("#syncBadge");if(!el)return;
+  el.className=`sync-chip requires-user ${state}`;
+  el.textContent=text
+}
+function renderUserBar(){
+  const chip=$("#userChip"),btn=$("#usersBtn");
+  if(!currentUser){document.body.classList.add("auth-locked");return}
+  document.body.classList.remove("auth-locked");
+  chip.textContent=`👤 ${currentUser.displayName} · ${currentUser.role==="owner"?"Propietario":"Usuario"}`;
+  btn.classList.toggle("hidden",!isOwner());
+  const mobileUsers=$("#mobileUsersBtn"); if(mobileUsers)mobileUsers.classList.toggle("hidden",!isOwner());
+  setSyncBadge(navigator.onLine?"☁️ Listo":"☁️ Offline",navigator.onLine?"synced":"error")
+}
+async function apiFetch(path,opts={}){
+  const headers={"apikey":SUPABASE_KEY,"Content-Type":"application/json",...(opts.headers||{})};
+  if(opts.auth!==false&&appSession?.access_token)headers.Authorization=`Bearer ${appSession.access_token}`;
+  const res=await fetch(SUPABASE_URL+path,{...opts,headers});
+  const raw=await res.text();let body=null;try{body=raw?JSON.parse(raw):null}catch{body=raw}
+  if(!res.ok){
+    const message=body?.msg||body?.message||body?.error_description||body?.error||raw||res.statusText;
+    const err=new Error(String(message));err.status=res.status;throw err
+  }
+  return body
+}
+async function profileApi(payload,auth=true){
+  const headers=auth&&appSession?.access_token?{Authorization:`Bearer ${appSession.access_token}`}:{};
+  return apiFetch(PROFILE_API_FUNCTION,{method:"POST",auth:false,headers,body:JSON.stringify(payload)})
+}
+async function publicAuthApi(payload){
+  return apiFetch(PUBLIC_AUTH_FUNCTION,{method:"POST",auth:false,body:JSON.stringify(payload)})
+}
+async function shareApi(payload){
+  const headers=appSession?.access_token?{Authorization:`Bearer ${appSession.access_token}`}:{};
+  return apiFetch(SHARE_API_FUNCTION,{method:"POST",auth:false,headers,body:JSON.stringify(payload)})
+}
+async function resolveLoginEmail(identifier){
+  const id=String(identifier||"").trim().toLowerCase();
+  if(!id)throw new Error("IDENTIFIER_REQUIRED");
+  const body=await publicAuthApi({action:"resolve_login",identifier:id});
+  if(!body?.email)throw new Error("USER_NOT_FOUND");
+  return String(body.email).toLowerCase()
+}
+async function loadMyProfile(){
+  if(!currentUser)return null;
+  let body=await profileApi({action:"profile_get"});
+  let p=body.profile;
+  const m=currentUser.raw?.user_metadata||{};
+  if(!p){
+    const canCreate=!!(m.matricula && (m.real_email||currentUser.raw?.email) && (m.full_name||m.display_name));
+    if(canCreate){
+      try{
+        body=await profileApi({action:"profile_save",username:m.username||currentUser.username,full_name:m.full_name||m.display_name,matricula:m.matricula,email:m.real_email||currentUser.raw.email,career_code:m.career_code||"ISO"});
+        p=body.profile
+      }catch(e){console.warn("No se pudo crear el perfil automáticamente:",e)}
+    }
+    if(!p && isOwner()){
+      p={user_id:currentUser.id,username:currentUser.username,full_name:m.full_name||m.display_name||currentUser.displayName||"Propietario",matricula:"ADMIN",email:m.real_email||currentUser.raw?.email||"",career_code:m.career_code||"ISO",career_name:"Ingeniería de Software",active:true}
+    }
+  }
+  userProfile=p;
+  if(p){currentUser.displayName=p.full_name||currentUser.displayName;currentUser.username=p.username||currentUser.username}
+  return p
+}
+async function loadPensumForCareer(code){
+  const meta=$("#pensumMeta");
+  if(meta)meta.textContent="Consultando el portal oficial de UNAPEC…";
+  try{
+    const body=await profileApi({action:"pensum",career_code:code||"ISO"},false);
+    if(body?.pensum?.courses?.length){
+      currentPensumMeta=body.pensum;PENSUM=body.pensum.courses;
+      CORE_TOTAL_CREDITS=Number(body.pensum.total_credits)||CORE_TOTAL_CREDITS;
+      populateHistoryPensum();renderPensum();renderQuickFinder();renderPensumMetadata();validateScheduleCodes()
+    }else throw new Error("PENSUM_EMPTY")
+  }catch(e){
+    console.warn("No se pudo cargar el pénsum oficial:",e);
+    if(meta)meta.innerHTML="<b>⚠️ No se pudo validar el pénsum en este momento.</b> No se modificarán automáticamente los códigos de tus materias."
+  }
+}
+function renderPensumMetadata(){
+  const el=$("#pensumMeta");if(!el||!currentPensumMeta)return;
+  const p=currentPensumMeta;
+  el.innerHTML=`<b>✅ Pénsum oficial cargado:</b> ${esc(p.career_name)} · Código <b>${esc(p.pensum_code||p.career_code)}</b>${p.effective_date?` · Vigencia ${esc(p.effective_date)}`:""} · ${Number(p.total_credits)||0} créditos.<br><span>Fuente: portal oficial de UNAPEC. Los códigos se toman directamente del plan publicado.</span>`
+}
+function validateScheduleCodes(){
+  const el=$("#pensumValidation");if(!el)return;
+  if(!PENSUM?.length){el.textContent="No hay un pénsum cargado para validar.";return}
+  const map=new Map(PENSUM.map(x=>[String(x.code).trim().toUpperCase(),x]));
+  const unique=new Map();
+  for(const x of data)if(!unique.has(String(x.code).toUpperCase()))unique.set(String(x.code).toUpperCase(),x);
+  const missing=[...unique.values()].filter(x=>!map.has(String(x.code).trim().toUpperCase()));
+  if(!missing.length){
+    el.innerHTML=`✅ Todos los códigos del horario aparecen en el pénsum oficial cargado${currentPensumMeta?.pensum_code?` (${esc(currentPensumMeta.pensum_code)})`:""}.`;
+    return
+  }
+  el.innerHTML=`⚠️ <b>${missing.length} materia(s) no coinciden con el pénsum oficial cargado:</b> ${missing.map(x=>`<b>${esc(x.code)}</b> — ${esc(x.name)}`).join("; ")}.<br><span>Puede ser otra revisión del plan o una materia agregada manualmente. No se cambia automáticamente.</span>`
+}
+async function sharedGet(){
+  const body=await profileApi({action:"shared_get"});return body.state
+}
+async function sharedSave(){
+  if(!currentUser||sharedSyncBusy)return;
+  sharedSyncBusy=true;
+  try{
+    const body=await profileApi({
+      action:"shared_save",
+      schedule:data,
+      cost_config:costConfig,
+      academic_period:academicPeriod,
+      preferences:getPreferences(),
+      history:historyData,
+      archives:scheduleArchives
+    });
+    lastSharedSyncAt=Date.parse(body.state?.updated_at||"")||Date.now();
+    lastSyncAt=Date.now();
+    setSyncBadge("☁️ Actualizado","synced")
+  }catch(e){setSyncBadge("☁️ Error","error");console.warn(e)}
+  finally{sharedSyncBusy=false}
+}
+async function applySharedState(state){
+  if(!state)return;
+  data=Array.isArray(state.schedule)?state.schedule.map(migrateItem):[];
+  costConfig={...loadCost(),...(state.cost_config||{})};
+  academicPeriod={label:"",start:"",end:"",...(state.academic_period||{})};
+  historyData=Array.isArray(state.history)?state.history:[];
+  scheduleArchives=Array.isArray(state.archives)?state.archives:[];
+  if(state.preferences?.themeMode){localStorage.setItem(THEME,state.preferences.themeMode);applyTheme(state.preferences.themeMode)}
+  if($("#printTheme")&&state.preferences?.printTheme)$("#printTheme").value=state.preferences.printTheme;
+  localStorage.setItem(STORE,JSON.stringify(data));localStorage.setItem(COST_STORE,JSON.stringify(costConfig));localStorage.setItem(PERIOD_STORE,JSON.stringify(academicPeriod));
+  lastSharedSyncAt=Date.parse(state.updated_at||"")||Date.now();
+  lastSyncAt=Date.now();
+  render();renderHistory();renderPeriod();loadCostInputs();loadAcademicPeriodInputs()
+}
+async function syncSharedNow(forcePush=false){
+  if(!currentUser)return;
+  try{
+    if(forcePush){await sharedSave();return}
+    const remote=await sharedGet(),remoteTs=Date.parse(remote?.updated_at||"")||0;
+    if(remote&&remoteTs>lastSharedSyncAt+500)await applySharedState(remote);
+    else if(lastLocalChange()>lastSharedSyncAt+500)await sharedSave()
+  }catch(e){console.warn("shared sync",e)}
+}
+async function derivePrivateKey(password,userId){
+  const enc=new TextEncoder(),base=await crypto.subtle.importKey("raw",enc.encode(password),"PBKDF2",false,["deriveKey"]);
+  const salt=enc.encode("unapec-private-v8:"+userId);
+  return crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:310000,hash:"SHA-256"},base,{name:"AES-GCM",length:256},false,["encrypt","decrypt"])
+}
+function privateBundle(){return {version:8,updatedAt:Date.now(),history:historyData,archives:scheduleArchives}}
+async function refreshSession(){
+  if(!appSession?.refresh_token)return false;
+  const expiresAt=Number(appSession.expires_at||0);
+  if(expiresAt&&Date.now()/1000<expiresAt-90)return true;
+  try{
+    const body=await apiFetch("/auth/v1/token?grant_type=refresh_token",{method:"POST",auth:false,body:JSON.stringify({refresh_token:appSession.refresh_token})});
+    body.expires_at=Math.floor(Date.now()/1000)+Number(body.expires_in||3600);
+    const remember=localStorage.getItem(APP_SESSION_STORE)!==null;
+    persistAppSession(body,remember);
+    currentUser=sessionUser(body);renderUserBar();return true
+  }catch{clearAppSession();currentUser=null;return false}
+}
+async function loginAccount(){
+  const identifier=$("#loginUsername").value.trim().toLowerCase(),password=$("#loginPassword").value,remember=$("#rememberSession").checked;
+  if(!identifier||!password){setLoginStatus("Completa usuario/correo y contraseña.","bad");return}
+  $("#loginBtn").disabled=true;setLoginStatus("Verificando acceso…","warn");
+  try{
+    let email;
+    try{email=await resolveLoginEmail(identifier)}
+    catch(e){
+      if(identifier.includes("@"))email=identifier;
+      else throw e
+    }
+    const body=await apiFetch("/auth/v1/token?grant_type=password",{method:"POST",auth:false,body:JSON.stringify({email,password})});
+    body.expires_at=Math.floor(Date.now()/1000)+Number(body.expires_in||3600);
+    persistAppSession(body,remember);
+    currentUser=sessionUser(body);
+    privateKey=await derivePrivateKey(password,currentUser.id);
+    if(!currentUser?.active)throw new Error("Esta cuenta está desactivada.");
+    await loadAccountState(true);
+    renderUserBar();$("#accountDialog").close();setLoginStatus("");
+    startSyncLoop()
+  }catch(e){
+    clearAppSession();currentUser=null;renderUserBar();
+    const msg=String(e?.message||e||"");
+    if(msg.includes("Email not confirmed"))setLoginStatus("La cuenta todavía no estaba confirmada. Actualiza la página e inténtalo nuevamente.","bad");
+    else if(msg.includes("USER_NOT_FOUND"))setLoginStatus("No encontré una cuenta con ese usuario o correo.","bad");
+    else setLoginStatus((e?.status===400||e?.status===401)?"Usuario/correo o contraseña incorrectos.":(e?.message||"No se pudo iniciar sesión."),"bad")
+  }finally{$("#loginBtn").disabled=false}
+}
+function setLoginStatus(msg,cls=""){const el=$("#loginStatus");el.className=`login-status ${cls}`;el.textContent=msg}
+async function registerPublicAccount(){
+  const full_name=$("#regFullName").value.trim(),matricula=$("#regMatricula").value.trim(),email=$("#regEmail").value.trim().toLowerCase(),username=$("#regUsername").value.trim().toLowerCase(),career=$("#regCareer").value,password=$("#regPassword").value,password2=$("#regPassword2").value,status=$("#registerStatus");
+  status.className="login-status";
+  if(!full_name||!matricula||!email||!username||!career||!password){status.textContent="Completa todos los campos obligatorios.";status.classList.add("bad");return}
+  if(password.length<8){status.textContent="La contraseña debe tener al menos 8 caracteres.";status.classList.add("bad");return}
+  if(password!==password2){status.textContent="Las contraseñas no coinciden.";status.classList.add("bad");return}
+  $("#registerBtn").disabled=true;status.textContent="Creando cuenta…";status.classList.add("warn");
+  try{
+    await publicAuthApi({action:"register",full_name,matricula,email,username,career_code:career,password});
+    status.textContent="Cuenta creada correctamente. Entrando…";status.className="login-status good";
+    $("#loginUsername").value=email;$("#loginPassword").value=password;switchLoginPane("login");
+    await loginAccount()
+  }catch(e){
+    const m=String(e?.message||e||"");
+    if(m.includes("USERNAME_TAKEN"))status.textContent="Ese nombre de usuario ya está en uso.";
+    else if(m.includes("MATRICULA_TAKEN"))status.textContent="Esa matrícula ya está registrada.";
+    else if(m.includes("EMAIL_TAKEN")||m.toLowerCase().includes("email"))status.textContent="Ese correo ya está registrado.";
+    else status.textContent=e.message||"No se pudo crear la cuenta.";
+    status.className="login-status bad"
+  }finally{$("#registerBtn").disabled=false}
+}
+async function reauthenticate(password){
+  if(!currentUser||!password)return false;
+  try{
+    const body=await apiFetch("/auth/v1/token?grant_type=password",{method:"POST",auth:false,body:JSON.stringify({email:currentUser.raw?.email||syntheticEmail(currentUser.username),password})});
+    body.expires_at=Math.floor(Date.now()/1000)+Number(body.expires_in||3600);
+    const remember=localStorage.getItem(APP_SESSION_STORE)!==null;
+    persistAppSession(body,remember);currentUser=sessionUser(body);privateKey=await derivePrivateKey(password,currentUser.id);renderUserBar();await loadPrivateCloud();return true
+  }catch{return false}
+}
+async function logoutAccount(){
+  try{
+    if(appSession?.access_token)await apiFetch("/auth/v1/logout",{method:"POST"})
+  }catch{}
+  clearAppSession();currentUser=null;userProfile=null;privateKey=null;historyAccessUntil=0;
+  data=[];historyData=[];scheduleArchives=[];academicPeriod={label:"",start:"",end:""};costConfig=loadCost();
+  render();renderUserBar();stopSyncLoop();openAccountDialog()
+}
+async function getOwnerStatus(){
+  try{
+    const body=await callUserAdmin({action:"owner_status"},false);
+    const b=$("#backendStatus");b.className="backend-banner good";
+    b.innerHTML=body.has_owner?"✅ Sistema activo. Inicio de sesión por usuario o correo y registro inmediato habilitados.":"⚠️ No existe propietario todavía. Configura primero la cuenta propietaria; el registro estudiantil seguirá disponible.";
+    $("#bootstrapTabBtn").classList.toggle("hidden",!!body.has_owner);
+    if(!body.has_owner)switchLoginPane("bootstrap");
+    return body
+  }catch(e){
+    const b=$("#backendStatus");b.className="backend-banner bad";
+    b.innerHTML="⚠️ No pude verificar el panel del propietario en este momento. Aun así puedes intentar iniciar sesión o crear una cuenta estudiantil.";
+    $("#bootstrapTabBtn").classList.add("hidden");
+    return null
+  }
+}
+function switchLoginPane(which){
+  const boot=which==="bootstrap",reg=which==="register",login=!boot&&!reg;
+  $("#loginPane").classList.toggle("hidden",!login);$("#registerPane").classList.toggle("hidden",!reg);$("#bootstrapPane").classList.toggle("hidden",!boot);
+  $("#loginTabBtn").classList.toggle("active",login);$("#registerTabBtn").classList.toggle("active",reg);$("#bootstrapTabBtn").classList.toggle("active",boot)
+}
+function openAccountDialog(){
+  const d=$("#accountDialog");
+  if(!d)return;
+  switchLoginPane("login");
+  if(!d.open){
+    try{d.showModal()}catch{d.setAttribute("open","")}
+  }
+  getOwnerStatus()
+}
+async function bootstrapOwner(){
+  const username=$("#ownerUsername").value.trim().toLowerCase(),display=$("#ownerDisplayName").value.trim(),password=$("#ownerPassword").value,password2=$("#ownerPassword2").value,pin=$("#bootstrapPin").value;
+  const status=$("#bootstrapStatus");status.className="login-status";
+  if(!username||!display||!password||!pin){status.textContent="Completa todos los campos.";status.classList.add("bad");return}
+  if(password!==password2){status.textContent="Las contraseñas no coinciden.";status.classList.add("bad");return}
+  $("#bootstrapOwnerBtn").disabled=true;status.textContent="Creando propietario…";status.classList.add("warn");
+  try{
+    await callUserAdmin({action:"bootstrap_owner",username,display_name:display,password,bootstrap_pin:pin},false);
+    status.textContent="Propietario creado. Ya puedes iniciar sesión.";status.className="login-status good";
+    $("#loginUsername").value=username;$("#loginPassword").value=password;switchLoginPane("login");await getOwnerStatus()
+  }catch(e){status.textContent=e.message||"No se pudo crear el propietario.";status.className="login-status bad"}
+  finally{$("#bootstrapOwnerBtn").disabled=false}
+}
+async function callUserAdmin(payload,auth=true){
+  if(auth&&!(await refreshSession()))throw new Error("Tu sesión expiró.");
+  const headers=auth&&appSession?.access_token?{Authorization:`Bearer ${appSession.access_token}`}:{};
+  return apiFetch(USER_ADMIN_FUNCTION,{method:"POST",auth:false,headers,body:JSON.stringify(payload)})
+}
+
+/* ----- owner user manager ----- */
+async function openUsersManager(){
+  if(!isOwner())return;
+  $("#usersDialog").showModal();await refreshUsers()
+}
+async function refreshUsers(){
+  const list=$("#usersList"),banner=$("#userManagerBackend");
+  list.innerHTML='<div class="quick-empty">Cargando estudiantes…</div>';
+  try{
+    const body=await profileApi({action:"admin_profiles"});
+    banner.className="backend-banner good";banner.textContent="✅ Panel administrativo completo activo. Puedes ver y editar perfil, horario, materias cursadas, calificaciones y horarios anteriores.";
+    renderUsers(body.profiles||[])
+  }catch(e){
+    banner.className="backend-banner bad";banner.textContent="⚠️ "+(e.message||"No se pudo cargar.");
+    list.innerHTML='<div class="quick-empty">No se pudo cargar la lista.</div>'
+  }
+}
+function renderUsers(users){
+  $("#usersCount").textContent=`${users.length} estudiante${users.length===1?"":"s"}`;
+  $("#usersList").innerHTML=users.map(u=>`<div class="user-row">
+    <div>
+      <div class="user-title">${esc(u.full_name||u.username)} <span class="role-badge">${esc(u.career_code||"—")}</span>${u.role==="owner"?'<span class="role-badge role-owner">Propietario</span>':""}${u.active===false?'<span class="role-badge role-disabled">Desactivado</span>':""}</div>
+      <div class="user-sub">@${esc(u.username)} · Matrícula: ${esc(u.matricula)} · ${esc(u.email)}</div>
+      <div class="student-info"><span class="mbadge">${esc(u.career_name||u.career_code)}</span></div>
+    </div>
+    <div class="user-actions">
+      <button class="btn primary small user-view" data-id="${u.user_id}" type="button">Ver / editar horario</button>
+      <button class="btn small user-pass" data-id="${u.user_id}" data-name="${esc(u.username)}" type="button">Cambiar clave</button>
+      <button class="btn danger small user-delete" data-id="${u.user_id}" data-name="${esc(u.username)}" type="button">Eliminar</button>
+    </div>
+  </div>`).join("")||'<div class="quick-empty">No hay estudiantes registrados.</div>';
+  $$(".user-view").forEach(b=>b.addEventListener("click",()=>openManagedUser(b.dataset.id)));
+  $$(".user-pass").forEach(b=>b.addEventListener("click",()=>resetManagedPassword(b.dataset.id,b.dataset.name)));
+  $$(".user-delete").forEach(b=>b.addEventListener("click",()=>deleteManagedUser(b.dataset.id,b.dataset.name)))
+}
+async function createManagedUser(){
+  alert("Para mantener completos Nombre, Matrícula, Correo y Carrera, crea la cuenta desde la pestaña “Crear cuenta” de la pantalla inicial.");
+}
+async function toggleManagedUser(id,currentlyActive){
+  if(!confirm(currentlyActive?"¿Desactivar esta cuenta?":"¿Reactivar esta cuenta?"))return;
+  try{await callUserAdmin({action:"update_user",user_id:id,active:!currentlyActive});await refreshUsers()}catch(e){alert(e.message)}
+}
+async function resetManagedPassword(id,name){
+  const password=prompt(`Nueva contraseña para @${name} (mínimo 8 caracteres):`);if(!password)return;
+  try{await callUserAdmin({action:"reset_password",user_id:id,password});alert("Contraseña actualizada.")}catch(e){alert(e.message)}
+}
+async function deleteManagedUser(id,name){
+  if(!confirm(`¿Eliminar definitivamente @${name}? También se eliminará su fila sincronizada por la relación con Auth.`))return;
+  try{await callUserAdmin({action:"delete_user",user_id:id});await refreshUsers()}catch(e){alert(e.message)}
+}
+
+function switchManagedTab(id){
+  $$(".mu-pane").forEach(x=>x.classList.toggle("hidden",x.id!==id));
+  $$(".managed-tabs .tabbtn").forEach(x=>x.classList.toggle("active",x.dataset.muTab===id))
+}
+function calcManagedStats(){
+  const old=historyData;historyData=managedHistory;
+  const calc=calcIndex(latestIndexRecords()),credits=approvedCredits();
+  historyData=old;
+  $("#muIndex").textContent=calc.index===null?"—":calc.index.toFixed(2);
+  $("#muApprovedCredits").textContent=credits;
+  $("#muHistoryCount").textContent=managedHistory.length
+}
+async function openManagedUser(id){
+  try{
+    const body=await profileApi({action:"admin_user_get",user_id:id});
+    managedUser={...body.profile};
+    const st=body.state||{};
+    managedSchedule=Array.isArray(st.schedule)?JSON.parse(JSON.stringify(st.schedule)):[];
+    managedHistory=Array.isArray(st.history)?JSON.parse(JSON.stringify(st.history)):[];
+    managedArchives=Array.isArray(st.archives)?JSON.parse(JSON.stringify(st.archives)):[];
+    managedUser._state=st;
+    $("#managedUserTitle").textContent=managedUser.full_name||managedUser.username;
+    $("#managedUserSubtitle").textContent=`@${managedUser.username} · ${managedUser.matricula} · ${managedUser.career_name}`;
+    $("#muName").value=managedUser.full_name||"";
+    $("#muMatricula").value=managedUser.matricula||"";
+    $("#muEmail").value=managedUser.email||"";
+    $("#muCareer").value=managedUser.career_code||"ISO";
+    renderManagedSchedule();renderManagedHistory();renderManagedArchives();calcManagedStats();
+    switchManagedTab("muProfilePane");
+    $("#managedUserDialog").showModal()
+  }catch(e){alert(e.message||"No se pudo abrir el estudiante.")}
+}
+function renderManagedSchedule(){
+  $("#managedScheduleList").innerHTML=managedSchedule.length?managedSchedule.map((x,i)=>`<div class="erow">
+    <div><div class="etitle">${esc(x.code)} — ${esc(x.name)}</div><div class="esub">${esc(x.day)} · ${fmt(x.start)}–${fmt(x.end)} · ${esc(x.modality||"Presencial")}</div></div>
+    <div class="mbadges"><span class="mbadge">${Number(x.credits)||0} cr</span>${x.nrc!==undefined&&x.nrc!==""?`<span class="mbadge">NRC ${esc(x.nrc)}</span>`:""}${x.section!==undefined&&x.section!==""?`<span class="mbadge">Sec. ${esc(x.section)}</span>`:""}${x.professor?`<span class="mbadge">${esc(x.professor)}</span>`:""}</div>
+    <div class="rowactions"><button class="btn small mu-edit" data-i="${i}" type="button">Editar</button><button class="btn danger small mu-del" data-i="${i}" type="button">Eliminar</button></div>
+  </div>`).join(""):'<div class="quick-empty">Este estudiante no tiene bloques en su horario.</div>';
+  $$(".mu-edit").forEach(b=>b.addEventListener("click",()=>openManagedCourse(Number(b.dataset.i))));
+  $$(".mu-del").forEach(b=>b.addEventListener("click",()=>{if(confirm("¿Eliminar este bloque?")){managedSchedule.splice(Number(b.dataset.i),1);renderManagedSchedule()}}))
+}
+function openManagedCourse(i=-1){
+  managedEditIndex=i;const x=i>=0?managedSchedule[i]:null;$("#managedCourseTitle").textContent=x?"Editar bloque":"Agregar bloque";
+  $("#mCode").value=x?.code||"";$("#mCredits").value=x?.credits??0;$("#mNrc").value=x?.nrc??"";$("#mSection").value=x?.section??"";$("#mName").value=x?.name||"";$("#mProfessor").value=x?.professor||"";$("#mDay").value=x?.day||"Lunes";$("#mModality").value=x?.modality||"Presencial";$("#mStart").value=x?.start||"08:00";$("#mEnd").value=x?.end||"10:00";$("#mPlace").value=x?.place||"";$("#managedCourseDialog").showModal()
+}
+function saveManagedCourse(){
+  const x={id:managedEditIndex>=0?(managedSchedule[managedEditIndex].id||"m-"+Date.now()):"m-"+Date.now(),
+    code:$("#mCode").value.trim().toUpperCase(),
+    credits:Number($("#mCredits").value)||0,
+    nrc:$("#mNrc").value.trim(),
+    section:$("#mSection").value.trim(),
+    name:$("#mName").value.trim(),professor:$("#mProfessor").value.trim(),day:$("#mDay").value,modality:$("#mModality").value,start:$("#mStart").value,end:$("#mEnd").value,place:$("#mPlace").value.trim(),possible:false,blockLabel:"",labFee:false};
+  if(!x.code||!x.name||!x.start||!x.end){alert("Completa código, materia e horario.");return}
+  if(managedEditIndex>=0)managedSchedule[managedEditIndex]=x;else managedSchedule.push(x);
+  $("#managedCourseDialog").close();renderManagedSchedule()
+}
+function renderManagedHistory(){
+  $("#managedHistoryList").innerHTML=managedHistory.length?managedHistory.map((x,i)=>`<div class="history-row">
+    <div><div class="etitle">${esc(x.code)} — ${esc(x.name)}</div><div class="esub">${esc(x.term||"Sin periodo")} · ${Number(x.credits)||0} cr · ${esc(x.status||"—")}</div>${x.professor?`<div class="esub">Profesor/a: ${esc(x.professor)}</div>`:""}</div>
+    <div style="text-align:right"><div class="grade">${esc(x.grade||"—")}</div><div class="rowactions" style="margin-top:7px"><button class="btn small mh-edit" data-i="${i}" type="button">Editar</button><button class="btn danger small mh-del" data-i="${i}" type="button">Eliminar</button></div></div>
+  </div>`).join(""):'<div class="quick-empty">No hay materias cursadas registradas.</div>';
+  $$(".mh-edit").forEach(b=>b.addEventListener("click",()=>openManagedHistory(Number(b.dataset.i))));
+  $$(".mh-del").forEach(b=>b.addEventListener("click",()=>{if(confirm("¿Eliminar esta materia cursada?")){managedHistory.splice(Number(b.dataset.i),1);renderManagedHistory();calcManagedStats()}}))
+}
+function openManagedHistory(i=-1){
+  managedHistoryEditIndex=i;const x=i>=0?managedHistory[i]:null;
+  $("#managedHistoryTitle").textContent=x?"Editar materia cursada":"Agregar materia cursada";
+  $("#mhCode").value=x?.code||"";$("#mhCredits").value=x?.credits??0;$("#mhName").value=x?.name||"";$("#mhGrade").value=x?.grade||"";$("#mhStatus").value=x?.status||"Aprobada";$("#mhTerm").value=x?.term||"";$("#mhTermStart").value=x?.termStart||"";$("#mhProfessor").value=x?.professor||"";$("#mhNotes").value=x?.notes||"";
+  $("#managedHistoryDialog").showModal()
+}
+function saveManagedHistory(){
+  const x={id:managedHistoryEditIndex>=0?(managedHistory[managedHistoryEditIndex].id||"mh-"+Date.now()):"mh-"+Date.now(),code:$("#mhCode").value.trim().toUpperCase(),credits:Number($("#mhCredits").value)||0,name:$("#mhName").value.trim(),grade:$("#mhGrade").value.trim(),status:$("#mhStatus").value,term:$("#mhTerm").value.trim(),termStart:$("#mhTermStart").value,professor:$("#mhProfessor").value.trim(),notes:$("#mhNotes").value.trim(),created:managedHistoryEditIndex>=0?(managedHistory[managedHistoryEditIndex].created||Date.now()):Date.now()};
+  if(!x.code||!x.name){alert("Completa código y materia.");return}
+  if(managedHistoryEditIndex>=0)managedHistory[managedHistoryEditIndex]=x;else managedHistory.push(x);
+  $("#managedHistoryDialog").close();renderManagedHistory();calcManagedStats()
+}
+function renderManagedArchives(){
+  $("#managedArchivesList").innerHTML=managedArchives.length?managedArchives.map((a,i)=>`<article class="archive-card">
+    <div class="archive-head"><div><div class="archive-title">${esc(a.term||"Periodo sin nombre")}</div><div class="archive-meta">${a.start?esc(a.start):"Sin inicio"}${a.end?" → "+esc(a.end):""} · ${(a.schedule||[]).length} bloque(s)</div>${a.notes?`<div class="archive-meta">${esc(a.notes)}</div>`:""}</div></div>
+    <div class="archive-actions"><button class="btn small ma-rename" data-i="${i}" type="button">Editar datos</button><button class="btn danger small ma-del" data-i="${i}" type="button">Eliminar</button></div>
+    <div class="archive-preview">${DAYS.map(d=>[d,(a.schedule||[]).filter(x=>x.day===d)]).filter(x=>x[1].length).map(([d,items])=>`<div class="archive-day"><b>${d}</b>${items.map(x=>`<div class="archive-slot">${fmt(x.start)}–${fmt(x.end)} · ${esc(x.code)}${x.nrc!==undefined&&x.nrc!==""?` · NRC ${esc(x.nrc)}`:""}${x.section!==undefined&&x.section!==""?` · Sec. ${esc(x.section)}`:""} · ${esc(x.name)}</div>`).join("")}</div>`).join("")}</div>
+  </article>`).join(""):'<div class="quick-empty">No hay horarios anteriores guardados.</div>';
+  $$(".ma-del").forEach(b=>b.addEventListener("click",()=>{if(confirm("¿Eliminar este horario anterior?")){managedArchives.splice(Number(b.dataset.i),1);renderManagedArchives()}}));
+  $$(".ma-rename").forEach(b=>b.addEventListener("click",()=>{const i=Number(b.dataset.i),a=managedArchives[i];const term=prompt("Nombre del periodo:",a.term||"");if(term===null)return;const notes=prompt("Notas:",a.notes||"");a.term=term.trim();if(notes!==null)a.notes=notes.trim();renderManagedArchives()}))
+}
+async function saveManagedUser(){
+  if(!managedUser)return;
+  try{
+    const profileBody=await profileApi({action:"admin_profile_save",user_id:managedUser.user_id,full_name:$("#muName").value.trim(),matricula:$("#muMatricula").value.trim(),email:$("#muEmail").value.trim(),career_code:$("#muCareer").value});
+    const st=managedUser._state||{};
+    const stateBody=await profileApi({
+      action:"admin_user_save",
+      user_id:managedUser.user_id,
+      schedule:managedSchedule,
+      cost_config:st.cost_config||{},
+      academic_period:st.academic_period||{},
+      preferences:st.preferences||{},
+      history:managedHistory,
+      archives:managedArchives
+    });
+    managedUser={...managedUser,...profileBody.profile,_state:stateBody.state};
+    alert("Todos los datos del estudiante fueron actualizados.");
+    $("#managedUserDialog").close();await refreshUsers()
+  }catch(e){alert(e.message||"No se pudo guardar.")}
+}
+
+/* ----- encrypted unified state ----- */
+async function getVaultCryptoKey(){
+  if(!privateKey)throw new Error("Expediente bloqueado. Confirma tu contraseña para acceder.");
+  return privateKey
+}
+async function encryptUnifiedState(state){
+  const key=await getVaultCryptoKey(),iv=crypto.getRandomValues(new Uint8Array(12));
+  const plain=new TextEncoder().encode(JSON.stringify(state));
+  const cipher=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv},key,plain));
+  return JSON.stringify({v:8,encrypted:true,iv:bytesToB64(iv),data:bytesToB64(cipher)})
+}
+async function decryptUnifiedState(payload){
+  const obj=typeof payload==="string"?JSON.parse(payload):payload;
+  if((obj?.v===7||obj?.v===8)&&obj.encrypted){
+    const key=await getVaultCryptoKey(),iv=b64ToBytes(obj.iv),cipher=b64ToBytes(obj.data);
+    const plain=await crypto.subtle.decrypt({name:"AES-GCM",iv},key,cipher);
+    return JSON.parse(new TextDecoder().decode(plain))
+  }
+  if(obj?.version>=8)return obj;
+  throw new Error("El registro remoto pertenece a una versión anterior y no puede abrirse automáticamente.")
+}
+function userCacheKey(){return currentUser?.id?APP_CACHE_PREFIX+currentUser.id:null}
+function getPreferences(){
+  return {themeMode:localStorage.getItem(THEME)||"auto",printTheme:$("#printTheme")?.value||"current"}
+}
+function currentBundle(){
+  return {version:8,updatedAt:lastLocalChange()||Date.now(),schedule:data,costConfig,academicPeriod,history:historyData,archives:scheduleArchives,preferences:getPreferences()}
+}
+function saveUserCache(){
+  const key=userCacheKey();if(!key)return;
+  try{localStorage.setItem(key,JSON.stringify(currentBundle()))}catch{}
+}
+function loadUserCache(){
+  const key=userCacheKey();if(!key)return null;
+  try{return JSON.parse(localStorage.getItem(key)||"null")}catch{return null}
+}
+async function applyBundle(bundle,fromCloud=false){
+  data=Array.isArray(bundle?.schedule)?bundle.schedule.map(migrateItem):[];
+  costConfig={...loadCost(),...(bundle?.costConfig||{})};
+  academicPeriod={label:"",start:"",end:"",...(bundle?.academicPeriod||{})};
+  historyData=Array.isArray(bundle?.history)?bundle.history:[];
+  scheduleArchives=Array.isArray(bundle?.archives)?bundle.archives:[];
+  if(bundle?.preferences?.themeMode){
+    localStorage.setItem(THEME,bundle.preferences.themeMode);applyTheme(bundle.preferences.themeMode)
+  }
+  if($("#printTheme")&&bundle?.preferences?.printTheme)$("#printTheme").value=bundle.preferences.printTheme;
+  localStorage.setItem(STORE,JSON.stringify(data));localStorage.setItem(COST_STORE,JSON.stringify(costConfig));localStorage.setItem(PERIOD_STORE,JSON.stringify(academicPeriod));
+  markLocalChange(Number(bundle?.updatedAt)||Date.now());saveUserCache();
+  render();renderHistory();renderPeriod();loadCostInputs();loadAcademicPeriodInputs();
+  if(fromCloud)lastSyncAt=Date.now();renderCloudStatus()
+}
+function blankUserBundle(){
+  return {version:7,updatedAt:Date.now(),schedule:[],costConfig:{creditRate:2415,techFee:3990,labFeeRate:1050,cardFee:550,includeTech:true,includeCard:false},academicPeriod:{label:"",start:"",end:""},history:[],archives:[],preferences:{themeMode:"auto",printTheme:"current"}}
+}
+function legacyOwnerBundle(){
+  return {version:7,updatedAt:Date.now(),schedule:Array.isArray(data)?JSON.parse(JSON.stringify(data)):[],costConfig:JSON.parse(JSON.stringify(costConfig)),academicPeriod:JSON.parse(JSON.stringify(academicPeriod)),history:[],archives:[],preferences:getPreferences()}
+}
+async function cloudGet(){
+  if(!(await refreshSession()))throw new Error("Sesión expirada.");
+  const uid=currentUser?.id;if(!uid)throw new Error("Sesión inválida.");
+  const rows=await apiFetch(`/rest/v1/student_sync?user_id=eq.${encodeURIComponent(uid)}&select=payload,updated_at`);
+  return Array.isArray(rows)&&rows.length?rows[0]:null
+}
+async function cloudPut(bundle=currentBundle()){
+  if(!(await refreshSession()))throw new Error("Sesión expirada.");
+  const uid=currentUser?.id;if(!uid)throw new Error("Sesión inválida.");
+  const payload=await encryptUnifiedState(bundle);
+  await apiFetch("/rest/v1/student_sync?on_conflict=user_id",{
+    method:"POST",headers:{"Prefer":"resolution=merge-duplicates,return=minimal"},
+    body:JSON.stringify({user_id:uid,payload,updated_at:new Date(Number(bundle.updatedAt)||Date.now()).toISOString()})
+  });
+  lastSyncAt=Date.now();renderCloudStatus()
+}
+async function loadPrivateCloud(){
+  if(!privateKey||!currentUser)return;
+  try{
+    const remote=await cloudGet();
+    if(!remote){historyData=[];scheduleArchives=[];return}
+    const state=await decryptUnifiedState(remote.payload);
+    historyData=Array.isArray(state.history)?state.history:[];scheduleArchives=Array.isArray(state.archives)?state.archives:[];lastSyncAt=Date.now()
+  }catch(e){console.warn("Expediente privado:",e);historyData=[];scheduleArchives=[]}
+}
+async function savePrivateCloud(){
+  if(!privateKey||!currentUser)return;
+  const b=privateBundle();const payload=await encryptUnifiedState(b);
+  const uid=currentUser.id;
+  await apiFetch("/rest/v1/student_sync?on_conflict=user_id",{method:"POST",headers:{"Prefer":"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({user_id:uid,payload,updated_at:new Date().toISOString()})});
+  lastSyncAt=Date.now()
+}
+async function loadAccountState(firstLogin=false){
+  await loadMyProfile();
+  await loadPensumForCareer(userProfile?.career_code||currentUser?.raw?.user_metadata?.career_code||"ISO");
+  const shared=await sharedGet();
+  if(shared)await applySharedState(shared);else await sharedSave();
+  render();renderUserBar()
+}
+async function cloudSyncNow(silent=false){
+  if(syncBusy||!currentUser)return;
+  syncBusy=true;if(!silent)setSyncBadge("☁️ Sincronizando…","syncing");
+  try{
+    await syncSharedNow(false);
+    setSyncBadge("☁️ Actualizado","synced");renderCloudStatus()
+  }catch(e){setSyncBadge(navigator.onLine?"☁️ Error de sync":"☁️ Offline","error");if(!silent)alert("Sincronización: "+(e.message||e))}
+  finally{syncBusy=false}
+}
+function queueCloudSync(){
+  if(!currentUser)return;
+  saveUserCache();clearTimeout(syncTimer);syncTimer=setTimeout(()=>cloudSyncNow(true),800)
+}
+function startSyncLoop(){
+  stopSyncLoop();
+  window.__plannerSyncInterval=setInterval(()=>{if(currentUser&&navigator.onLine)cloudSyncNow(true)},25000)
+}
+function stopSyncLoop(){
+  if(window.__plannerSyncInterval){clearInterval(window.__plannerSyncInterval);window.__plannerSyncInterval=null}
+}
+function renderCloudStatus(){
+  const el=$("#cloudStatus");if(!el)return;
+  const user=currentUser;
+  el.innerHTML=user?`<strong class="${navigator.onLine?"sync-good":"sync-bad"}">☁️ ${navigator.onLine?"Sincronización total activa":"Sin conexión"}</strong><span>${navigator.onLine?"Horario, perfil, materias cursadas, calificaciones, índice y archivos se sincronizan automáticamente.":"Los cambios quedan en caché local y se enviarán al recuperar conexión."}</span>`:`<strong>☁️ Sin sesión</strong><span>Inicia sesión para sincronizar.</span>`;
+  if($("#syncUserName"))$("#syncUserName").textContent=user?`@${user.username}`:"—";
+  if($("#syncLastTime"))$("#syncLastTime").textContent=lastSyncAt?new Date(lastSyncAt).toLocaleString("es-DO"):"Aún no";
+  if($("#syncStateText"))$("#syncStateText").textContent=navigator.onLine?(syncBusy?"Sincronizando":"Automático"):"Offline"
+}
+async function exportBackup(){
+  if(!currentUser)return;
+  const state=currentBundle(),blob=new Blob([JSON.stringify({format:"unapec-planner-v7",user:currentUser.username,createdAt:new Date().toISOString(),state},null,2)],{type:"application/json"});
+  const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=`unapec_${currentUser.username}_${new Date().toISOString().slice(0,10)}.json`;a.click();URL.revokeObjectURL(url)
+}
+async function importBackupFile(file){
+  if(!currentUser)return;
+  try{
+    const pkg=JSON.parse(await file.text());if(pkg.format!=="unapec-planner-v7"||!pkg.state)throw new Error("Formato no reconocido.");
+    if(!confirm("¿Importar este backup y reemplazar los datos actuales de tu cuenta?"))return;
+    const next={...pkg.state,updatedAt:Date.now()};await applyBundle(next,false);markLocalChange();await sharedSave();alert("Backup importado y sincronizado.")
+  }catch(e){alert("No se pudo importar: "+(e.message||e))}
+}
+
+/* ----- schedule share codes ----- */
+function switchShareTab(id){
+  $$(".share-pane").forEach(x=>x.classList.toggle("hidden",x.id!==id));
+  $$(".share-tabs .tabbtn").forEach(x=>x.classList.toggle("active",x.dataset.shareTab===id));
+  if(id==="shareMinePane")loadMyShareCodes()
+}
+function openShareDialog(){
+  if(!ensureLoggedIn())return;
+  $("#shareLabel").value=academicPeriod.label?`Horario ${academicPeriod.label}`:"Mi horario";
+  $("#generatedShareBox").classList.add("hidden");$("#sharePreview").innerHTML="";$("#shareLoadCode").value="";
+  switchShareTab("shareGeneratePane");$("#shareDialog").showModal()
+}
+async function generateShare(){
+  const btn=$("#generateShareCode");btn.disabled=true;btn.textContent="Generando…";
+  try{
+    await sharedSave();
+    const body=await shareApi({action:"create",label:$("#shareLabel").value.trim(),expires_days:Number($("#shareExpires").value)||30});
+    const s=body.share;$("#generatedShareCode").textContent=s.code;
+    $("#generatedShareInfo").textContent=`${(s.schedule||[]).length} bloque(s) · vence ${new Date(s.expires_at).toLocaleDateString("es-DO")}`;
+    $("#generatedShareBox").classList.remove("hidden")
+  }catch(e){alert("No se pudo generar el código: "+(e.message||e))}
+  finally{btn.disabled=false;btn.textContent="🔗 Generar código de mi horario"}
+}
+async function copyGeneratedCode(){
+  const code=$("#generatedShareCode").textContent.trim();if(!code||code==="—")return;
+  try{await navigator.clipboard.writeText(code);$("#copyShareCode").textContent="✅ Copiado";setTimeout(()=>$("#copyShareCode").textContent="📋 Copiar código",1400)}
+  catch{prompt("Copia este código:",code)}
+}
+function renderSharePreview(s){
+  const days=DAYS.map(d=>[d,(s.schedule||[]).filter(x=>x.day===d).sort((a,b)=>mins(a.start)-mins(b.start))]).filter(x=>x[1].length);
+  $("#sharePreview").innerHTML=`<div class="share-preview-card"><div class="archive-title">${esc(s.label||"Horario compartido")}</div><div class="archive-meta">Por @${esc(s.creator_username||"usuario")} · ${esc(s.career_name||s.career_code||"")} · ${(s.schedule||[]).length} bloque(s)</div>${s.academic_period?.label?`<div class="archive-meta">Periodo: ${esc(s.academic_period.label)}</div>`:""}<div style="margin-top:9px">${days.map(([d,items])=>`<div class="archive-day"><b>${d}</b>${items.map(x=>`<div class="archive-slot">${fmt(x.start)}–${fmt(x.end)} · ${esc(x.code)}${x.nrc!==undefined&&x.nrc!==""?` · NRC ${esc(x.nrc)}`:""}${x.section!==undefined&&x.section!==""?` · Sec. ${esc(x.section)}`:""} · ${esc(x.name)}</div>`).join("")}</div>`).join("")||"Horario vacío"}</div></div>`
+}
+async function previewShare(){
+  const code=$("#shareLoadCode").value.trim().toUpperCase();if(!code){alert("Escribe un código.");return}
+  try{const body=await shareApi({action:"resolve",code});lastSharePreview=body.share;renderSharePreview(body.share)}
+  catch(e){lastSharePreview=null;$("#sharePreview").innerHTML=`<div class="notice">⚠️ ${esc(e.message||"Código inválido")}</div>`}
+}
+async function importShareSelf(){
+  const code=$("#shareLoadCode").value.trim().toUpperCase();if(!code){alert("Escribe un código.");return}
+  const mode=document.querySelector('input[name="shareMode"]:checked')?.value||"replace";
+  if(mode==="replace"&&!confirm("Esto reemplazará tu horario actual por el del código. ¿Continuar?"))return;
+  try{
+    const body=await shareApi({action:"import_self",code,mode});
+    await applySharedState(body.state);markLocalChange();render();$("#shareDialog").close();alert("Horario cargado correctamente.")
+  }catch(e){alert("No se pudo cargar el código: "+(e.message||e))}
+}
+async function loadMyShareCodes(){
+  const el=$("#shareMineList");el.innerHTML='<div class="quick-empty">Cargando…</div>';
+  try{
+    const body=await shareApi({action:"mine"}),rows=body.shares||[];
+    el.innerHTML=rows.length?rows.map(s=>`<div class="share-list-row"><div><b>${esc(s.code)}</b><div class="esub">${esc(s.label||"Horario")} · ${new Date(s.created_at).toLocaleDateString("es-DO")} · ${s.use_count||0} carga(s) · ${s.active?"Activo":"Revocado"}</div></div><div class="rowactions"><button class="btn small share-copy" data-code="${esc(s.code)}" type="button">Copiar</button>${s.active?`<button class="btn danger small share-revoke" data-code="${esc(s.code)}" type="button">Revocar</button>`:""}</div></div>`).join(""):'<div class="quick-empty">Todavía no has generado códigos.</div>';
+    $$(".share-copy").forEach(b=>b.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(b.dataset.code)}catch{prompt("Código:",b.dataset.code)}}));
+    $$(".share-revoke").forEach(b=>b.addEventListener("click",()=>revokeShare(b.dataset.code)))
+  }catch(e){el.innerHTML=`<div class="quick-empty">Error: ${esc(e.message||e)}</div>`}
+}
+async function revokeShare(code){
+  if(!confirm(`¿Revocar ${code}? Ya no podrá cargarse.`))return;
+  try{await shareApi({action:"revoke",code});loadMyShareCodes()}catch(e){alert(e.message||e)}
+}
+async function ownerLoadCodeToManagedUser(){
+  if(!managedUser)return;
+  const code=prompt(`Código APEC para cargar en ${managedUser.full_name||managedUser.username}:`);if(!code)return;
+  const merge=confirm("Aceptar = COMBINAR con el horario actual.\nCancelar = REEMPLAZAR el horario actual.");
+  try{
+    const preview=await shareApi({action:"resolve",code:code.trim().toUpperCase()}),s=preview.share;
+    if(!confirm(`Código ${s.code}\n${s.label||"Horario"}\n${(s.schedule||[]).length} bloques\nCreado por @${s.creator_username}\n\n¿Cargarlo en este usuario?`))return;
+    const body=await shareApi({action:"admin_import",user_id:managedUser.user_id,code:s.code,mode:merge?"merge":"replace"});
+    managedSchedule=Array.isArray(body.state?.schedule)?JSON.parse(JSON.stringify(body.state.schedule)):[];
+    managedUser._state=body.state||managedUser._state;renderManagedSchedule();alert("Código cargado al usuario correctamente.")
+  }catch(e){alert("No se pudo cargar: "+(e.message||e))}
+}
+
+/* ----- account init ----- */
+async function initMultiUser(){
+  document.body.classList.add("auth-locked");
+  legacyInitialState=legacyOwnerBundle();
+  if(!appSession?.refresh_token){renderUserBar();openAccountDialog();return}
+  try{
+    if(!(await refreshSession()))throw new Error("Sesión caducada");
+    currentUser=sessionUser(appSession);
+    if(!currentUser?.active)throw new Error("Cuenta desactivada");
+    await loadAccountState(false);renderUserBar();startSyncLoop()
+  }catch{
+    clearAppSession();currentUser=null;renderUserBar();openAccountDialog()
+  }
+}
+function openPlanner(){
+  if(!ensureLoggedIn())return;
+  renderEditor();renderPensum();renderQuickFinder();loadCostInputs();loadAcademicPeriodInputs();$("#adminDialog").showModal()
+}
+
+/* ----- events ----- */
+$("#themeBtn").addEventListener("click",toggleTheme);
+$("#settingsBtn").addEventListener("click",openPlanner);
+$("#shareBtn").addEventListener("click",openShareDialog);
+$("#homeShareBtn").addEventListener("click",openShareDialog);
+$("#historyBtn").addEventListener("click",()=>requestAuth("history"));
+$("#coursesBtn").addEventListener("click",()=>requestAuth("courses"));
+$("#homeCoursesBtn").addEventListener("click",()=>requestAuth("courses"));
+$("#homePlannerBtn").addEventListener("click",openPlanner);
+$("#homeHistoryBtn").addEventListener("click",()=>requestAuth("history"));
+$("#mobilePlannerBtn")?.addEventListener("click",openPlanner);
+$("#mobileCoursesBtn")?.addEventListener("click",()=>requestAuth("courses"));
+$("#mobileHistoryBtn")?.addEventListener("click",()=>requestAuth("history"));
+$("#mobileUsersBtn")?.addEventListener("click",openUsersManager);
+$("#mobileThemeBtn")?.addEventListener("click",toggleTheme);
+
+$("#usersBtn").addEventListener("click",openUsersManager);
+$("#logoutBtn").addEventListener("click",logoutAccount);
+$("#printBtn").addEventListener("click",()=>{preparePrintTheme();setTimeout(()=>window.print(),60)});
+$("#printTheme").addEventListener("change",()=>{if(currentUser){markLocalChange();queueCloudSync()}});
+window.addEventListener("beforeprint",preparePrintTheme);
+window.addEventListener("online",()=>{renderCloudStatus();if(currentUser)cloudSyncNow(true)});
+window.addEventListener("offline",renderCloudStatus);
+window.addEventListener("focus",()=>{if(currentUser&&navigator.onLine)cloudSyncNow(true)});
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&currentUser&&navigator.onLine)cloudSyncNow(true)});
+
+$("#loginBtn").addEventListener("click",loginAccount);
+$("#loginPassword").addEventListener("keydown",e=>{if(e.key==="Enter")loginAccount()});
+$("#loginTabBtn").addEventListener("click",()=>switchLoginPane("login"));
+$("#registerTabBtn").addEventListener("click",()=>switchLoginPane("register"));
+$("#registerBtn").addEventListener("click",registerPublicAccount);
+$("#bootstrapTabBtn").addEventListener("click",()=>switchLoginPane("bootstrap"));
+$("#bootstrapOwnerBtn").addEventListener("click",bootstrapOwner);
+
+$("#closeUsers").addEventListener("click",()=>$("#usersDialog").close());
+$("#refreshUsersBtn").addEventListener("click",refreshUsers);
+$("#closeManagedUser").addEventListener("click",()=>$("#managedUserDialog").close());
+$("#muCancel").addEventListener("click",()=>$("#managedUserDialog").close());
+$("#muSave").addEventListener("click",saveManagedUser);
+$("#muAddBlock").addEventListener("click",()=>openManagedCourse(-1));
+$("#muLoadCode").addEventListener("click",ownerLoadCodeToManagedUser);
+$("#closeManagedCourse").addEventListener("click",()=>$("#managedCourseDialog").close());
+$("#mCancel").addEventListener("click",()=>$("#managedCourseDialog").close());
+$("#mSave").addEventListener("click",saveManagedCourse);
+$$(".managed-tabs .tabbtn").forEach(b=>b.addEventListener("click",()=>switchManagedTab(b.dataset.muTab)));
+$("#muAddHistory").addEventListener("click",()=>openManagedHistory(-1));
+$("#closeManagedHistory").addEventListener("click",()=>$("#managedHistoryDialog").close());
+$("#mhCancel").addEventListener("click",()=>$("#managedHistoryDialog").close());
+$("#mhSave").addEventListener("click",saveManagedHistory);
+
+$("#createUserBtn").addEventListener("click",createManagedUser);
+
+$("#closeShare").addEventListener("click",()=>$("#shareDialog").close());
+$$(".share-tabs .tabbtn").forEach(b=>b.addEventListener("click",()=>switchShareTab(b.dataset.shareTab)));
+$("#generateShareCode").addEventListener("click",generateShare);
+$("#copyShareCode").addEventListener("click",copyGeneratedCode);
+$("#previewShareCode").addEventListener("click",previewShare);
+$("#importShareCode").addEventListener("click",importShareSelf);
+$("#refreshShareCodes").addEventListener("click",loadMyShareCodes);
+$("#shareLoadCode").addEventListener("input",e=>{e.target.value=e.target.value.toUpperCase().replace(/\s+/g,"")});
+
+$("#closeAuth").addEventListener("click",()=>$("#authDialog").close());
+$("#unlockBtn").addEventListener("click",unlock);
+$("#pin").addEventListener("keydown",e=>{if(e.key==="Enter")unlock()});
+
+$("#closeAdmin").addEventListener("click",()=>$("#adminDialog").close());
+$("#doneBtn").addEventListener("click",()=>$("#adminDialog").close());
+$("#lockBtn").addEventListener("click",()=>$("#adminDialog").close());
+$("#savePeriodBtn").addEventListener("click",saveAcademicPeriod);
+$("#quickCourseSearch").addEventListener("input",renderQuickFinder);
+$("#quickCoursePeriod").addEventListener("change",renderQuickFinder);
+$("#quickCourseSearch").addEventListener("keydown",e=>{if(e.key==="Enter"){const first=$("#quickCourseResults .quick-add");if(first)first.click()}});
+$("#addBtn").addEventListener("click",()=>openCourse());
+$("#resetBtn").addEventListener("click",()=>{if(confirm("¿Vaciar y restaurar el horario base de esta cuenta?")){data=cloneDefaults();save();render();renderPensum()}});
+$$(".tabbtn").forEach(b=>b.addEventListener("click",()=>switchTab(b.dataset.tab)));
+$("#pensumSearch").addEventListener("input",renderPensum);
+$("#pensumPeriod").addEventListener("change",renderPensum);
+["creditRate","techFee","labFeeRate","cardFee"].forEach(id=>$("#"+id).addEventListener("input",readCostInputs));
+["includeTech","includeCard"].forEach(id=>$("#"+id).addEventListener("change",readCostInputs));
+$("#closeCourse").addEventListener("click",()=>$("#courseDialog").close());
+$("#cancelCourse").addEventListener("click",()=>$("#courseDialog").close());
+$("#saveCourse").addEventListener("click",saveCourse);
+
+$("#closeHistory").addEventListener("click",()=>$("#historyDialog").close());
+$("#historyDoneBtn").addEventListener("click",()=>$("#historyDialog").close());
+$("#historyLockBtn").addEventListener("click",()=>{historyAccessUntil=0;$("#historyDialog").close()});
+$("#addHistoryBtn").addEventListener("click",()=>openHistoryEdit());
+$("#closeHistoryEdit").addEventListener("click",()=>$("#historyEditDialog").close());
+$("#cancelHistoryEdit").addEventListener("click",()=>$("#historyEditDialog").close());
+$("#saveHistory").addEventListener("click",saveHistory);
+$("#hPensum").addEventListener("change",e=>{const p=pCourse(e.target.value);if(p){$("#hCode").value=p.code;$("#hName").value=p.name;$("#hCredits").value=p.credits}});
+
+$$(".history-tab").forEach(b=>b.addEventListener("click",()=>switchHistoryTab(b.dataset.historyTab)));
+$("#archiveCurrentBtn").addEventListener("click",openArchiveDialog);
+$("#closeArchive").addEventListener("click",()=>$("#archiveDialog").close());
+$("#cancelArchive").addEventListener("click",()=>$("#archiveDialog").close());
+$("#saveArchive").addEventListener("click",saveArchive);
+$("#cloudSyncBtn").addEventListener("click",()=>cloudSyncNow(false));
+$("#exportBackupBtn").addEventListener("click",exportBackup);
+$("#importBackupBtn").addEventListener("click",()=>$("#importBackupFile").click());
+$("#importBackupFile").addEventListener("change",e=>{const f=e.target.files?.[0];if(f)importBackupFile(f);e.target.value=""});
+
+populateHistoryPensum();initTheme();renderPeriod();render();renderPensum();renderQuickFinder();loadCostInputs();loadAcademicPeriodInputs();initMultiUser();
+</script>
+</body>
+</html>
