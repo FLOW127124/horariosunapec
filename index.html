@@ -3,13 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
-<meta name="theme-color" content="#0b2a55">
+<meta name="theme-color" content="#08090b">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@500;600&display=swap" rel="stylesheet">
 <title>Mi Horario Universitario — UNAPEC</title>
 <meta name="description" content="Planificador de horario universitario UNAPEC: materias, créditos, costos, expediente e índice.">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎓</text></svg>">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="nolag-logo.png">
 <style>
 :root{
   color-scheme:light;
@@ -909,21 +910,125 @@ html[data-theme="dark"] .wg-ev{background:hsl(var(--h) 40% 17%);color:hsl(var(--
 }
 }
 @media print{.viewbar,#weekGrid{display:none!important}.schedcol #schedule{display:grid!important}}
+
+/* ===== V11: identidad NoLag Network (logo, rojo/negro, rejilla y luz del cursor) ===== */
+@media screen{
+:root{
+  --bg:#f7f7f8;--surface:#ffffff;--soft:#f3f3f5;--text:#0d0e11;--muted:#6b6f78;--line:#e7e7ea;
+  --navy:#e11d36;--navy2:#ff4d60;--accent:#ff263d;--info:#d61a33;--infosoft:#ffeef0;
+  --ring:rgba(255,38,61,.28);--mono:"Geist Mono",ui-monospace,"Cascadia Mono",Consolas,monospace
+}
+html[data-theme="dark"]{
+  --bg:#08090b;--surface:#111216;--soft:#16181d;--text:#ededef;--muted:#8a8f98;--line:rgba(255,255,255,.08);
+  --navy:#ff263d;--navy2:#ff4d60;--accent:#ff263d;--info:#ff7a88;--infosoft:rgba(255,38,61,.14);
+  --shadow:0 1px 0 rgba(255,255,255,.03) inset,0 10px 30px -10px rgba(0,0,0,.6)
+}
+body{font-family:"Geist",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  background:radial-gradient(1100px 520px at 72% -220px,rgba(255,38,61,.13),transparent 70%),
+             radial-gradient(800px 420px at 0% 110%,rgba(0,72,255,.06),transparent 70%),var(--bg);background-attachment:fixed}
+
+/* Fondo: rejilla de puntos que se enciende en rojo alrededor del cursor */
+.fx-bg{position:fixed;inset:0;z-index:0;pointer-events:none}
+.fx-grid,.fx-grid:after{position:absolute;inset:0;background-size:24px 24px;background-position:12px 12px}
+.fx-grid{background-image:radial-gradient(color-mix(in srgb,var(--text) 10%,transparent) 1px,transparent 1.2px);
+  -webkit-mask-image:radial-gradient(130% 100% at 50% 0%,#000 30%,rgba(0,0,0,.35) 80%);mask-image:radial-gradient(130% 100% at 50% 0%,#000 30%,rgba(0,0,0,.35) 80%)}
+.fx-grid:after{content:"";background-image:radial-gradient(#ff5c6c 1.2px,transparent 1.6px);opacity:.75;
+  -webkit-mask-image:radial-gradient(300px circle at var(--cx,-999px) var(--cy,-999px),#000,transparent 70%);
+  mask-image:radial-gradient(300px circle at var(--cx,-999px) var(--cy,-999px),#000,transparent 70%)}
+.fx-cursor{position:fixed;left:0;top:0;z-index:3;width:720px;height:720px;margin:-360px 0 0 -360px;border-radius:50%;pointer-events:none;
+  background:radial-gradient(closest-side,rgba(255,38,61,.22),rgba(255,38,61,.08) 45%,transparent);mix-blend-mode:screen;opacity:0;transition:opacity .6s;will-change:transform}
+.fx-cursor:after{content:"";position:absolute;inset:44%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,220,224,.2),transparent)}
+.fx-cursor.is-on{opacity:1}
+html:not([data-theme="dark"]) .fx-cursor{z-index:0;mix-blend-mode:normal;background:radial-gradient(closest-side,rgba(255,38,61,.12),rgba(255,38,61,.04) 45%,transparent)}
+html:not([data-theme="dark"]) .fx-cursor:after{display:none}
+.app{position:relative;z-index:1}
+
+/* Superficies tipo vidrio sobre la rejilla */
+html[data-theme="dark"] .panel,html[data-theme="dark"] .metric:not(:first-child),html[data-theme="dark"] .day,html[data-theme="dark"] #weekGrid,html[data-theme="dark"] .home-action{
+  background:color-mix(in srgb,var(--surface) 82%,transparent);backdrop-filter:blur(8px)}
+html[data-theme="dark"] .wg-head{background:color-mix(in srgb,var(--surface) 80%,transparent)}
+
+/* Acentos rojos */
+.btn.primary,html[data-theme="dark"] .btn.primary{background:linear-gradient(135deg,#ff263d,#c8102e);box-shadow:0 10px 24px -10px rgba(255,38,61,.8),0 0 0 1px rgba(255,255,255,.06) inset}
+.btn.primary:hover{background:linear-gradient(135deg,#ff4d60,#d3142f);filter:none}
+.tabbtn.active,.history-tab.active,.login-tab.active{background:linear-gradient(135deg,#ff263d,#c8102e);color:#fff}
+.metric:first-child{background:linear-gradient(135deg,#ff263d 0%,#b30f27 100%);box-shadow:0 18px 40px -18px rgba(255,38,61,.75)}
+.metric:after{background:linear-gradient(90deg,#ff263d,transparent)}
+.metric .value,.cost-total,.wg-ev .t,.time,.wg-time,.chip{font-family:var(--mono);letter-spacing:-.01em}
+.hero:before{content:"● NOLAG NETWORK  ·  HORARIOS UNAPEC";font-family:var(--mono);font-size:.7rem;letter-spacing:.18em;color:var(--muted);white-space:pre}
+html[data-theme="dark"] .hero:before{color:var(--muted)}
+.hero h1{background:linear-gradient(90deg,var(--text) 35%,#ff4d60 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.daylabel small,.wg-head.busy small{color:var(--navy)!important;background:rgba(255,38,61,.1)}
+.wg-head.busy small{background:none}
+.seg button[aria-pressed="true"]{box-shadow:0 0 0 1px rgba(255,38,61,.35),0 1px 3px rgba(0,0,0,.2)}
+:focus-visible{outline-color:#ff263d}
+.input:focus,.select:focus,.textarea:focus{border-color:#ff263d}
+::selection{background:rgba(255,38,61,.3)}
+
+/* Logo */
+.brandlogo{width:38px;height:38px;flex:0 0 auto;object-fit:contain;filter:drop-shadow(0 6px 14px rgba(255,38,61,.35))}
+.brandtext{display:flex;flex-direction:column;line-height:1.1}
+.brandtext b{font-weight:800;letter-spacing:-.02em}
+.brandtext small{font-family:var(--mono);font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:500;margin-top:3px}
+.login-logo{width:96px;height:96px;background:none;box-shadow:none;border-radius:0}
+.login-logo img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 12px 28px rgba(255,38,61,.45))}
+.nav-label{display:none}
+.actions .ico{display:inline-grid;place-items:center;line-height:1}
+
+/* Menú lateral */
+@media (min-width:1101px){
+  body:not(.auth-locked) .topbar{background:color-mix(in srgb,var(--bg) 72%,transparent);backdrop-filter:blur(18px) saturate(140%);border-right:1px solid var(--line)}
+  .topbar-in{gap:14px;padding:18px 14px}
+  .brand{gap:12px;padding:12px;border-radius:16px;border:1px solid var(--line);
+    background:linear-gradient(135deg,rgba(255,38,61,.14),rgba(255,38,61,.02) 60%),var(--surface)}
+  .brandlogo{width:46px;height:46px}
+  .brandtext b{font-size:1rem}
+  .actions:before{content:none}
+  .nav-label{display:block;font-family:var(--mono);font-size:.62rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);padding:14px 12px 6px;opacity:.8}
+  .nav-label.l1{order:0}.nav-label.l2{order:9}.nav-label.l3{order:19;margin-top:auto}
+  #syncBadge{margin-top:0}
+  #coursesBtn,#historyBtn,#settingsBtn,#shareBtn,#usersBtn{position:relative;gap:12px;padding:7px 10px;font-weight:600;color:var(--text);border:1px solid transparent}
+  .actions .ico{width:32px;height:32px;border-radius:9px;background:var(--soft);border:1px solid var(--line);font-size:15px;transition:background-color .2s,border-color .2s,transform .2s}
+  #coursesBtn:before,#historyBtn:before,#settingsBtn:before,#shareBtn:before,#usersBtn:before{content:"";position:absolute;left:-14px;top:9px;bottom:9px;width:3px;border-radius:0 3px 3px 0;
+    background:#ff263d;box-shadow:0 0 12px #ff263d;opacity:0;transform:scaleY(.3);transition:opacity .2s,transform .25s}
+  #coursesBtn:hover,#historyBtn:hover,#settingsBtn:hover,#shareBtn:hover,#usersBtn:hover,
+  html[data-theme="dark"] #coursesBtn:hover,html[data-theme="dark"] #historyBtn:hover,html[data-theme="dark"] #settingsBtn:hover,html[data-theme="dark"] #shareBtn:hover,html[data-theme="dark"] #usersBtn:hover{
+    background:linear-gradient(90deg,rgba(255,38,61,.12),transparent);border-color:rgba(255,38,61,.18);color:var(--text)}
+  #coursesBtn:hover:before,#historyBtn:hover:before,#settingsBtn:hover:before,#shareBtn:hover:before,#usersBtn:hover:before{opacity:1;transform:none}
+  .actions .btn:hover .ico{background:rgba(255,38,61,.16);border-color:rgba(255,38,61,.4);transform:scale(1.06)}
+  .print-choice{margin-top:0;background:var(--soft)}
+  #printBtn{margin-top:4px}
+  .account-chip,.sync-chip{background:var(--soft);border-color:var(--line);font-family:var(--mono);font-size:.72rem}
+  #userChip{font-family:inherit;font-size:.85rem;font-weight:700;padding:11px 12px}
+  #themeBtn{background:transparent}
+  #logoutBtn{background:transparent}
+}
+@media (max-width:1100px){
+  .brandlogo{width:36px;height:36px}
+}
+@media (max-width:680px){
+  .brandtext small{display:none}
+  .brandlogo{width:32px;height:32px}
+}
+}
+@media print{.fx-bg,.fx-cursor{display:none!important}}
 </style>
 </head>
 <body>
+<div class="fx-bg" aria-hidden="true"><span class="fx-grid"></span></div><div class="fx-cursor" aria-hidden="true"></div>
 <header class="topbar">
   <div class="topbar-in">
-    <div class="brand"><div class="brandmark">🎓</div><span>Mi Horario Universitario</span></div>
+    <div class="brand"><img class="brandlogo" src="nolag-logo.png" alt="NoLag Network" width="44" height="44"><span class="brandtext"><b>Horarios UNAPEC</b><small>by NoLag Network</small></span></div>
     <div class="actions">
+      <span class="nav-label l1">Principal</span><span class="nav-label l2">Exportar</span><span class="nav-label l3">Cuenta</span>
       <span class="sync-chip requires-user" id="syncBadge">☁️ Conectando…</span>
       <span class="account-chip requires-user" id="userChip">👤 Usuario</span>
-      <button class="btn owner-only hidden requires-user" id="usersBtn" type="button" title="Usuarios" aria-label="Usuarios">👥 <span class="lbl">Usuarios</span></button>
+      <button class="btn owner-only hidden requires-user" id="usersBtn" type="button" title="Usuarios" aria-label="Usuarios"><span class="ico">👥</span><span class="lbl">Usuarios</span></button>
       <button class="btn iconbtn" id="themeBtn" type="button" title="Cambiar tema">◐</button>
-      <button class="btn requires-user" id="coursesBtn" type="button" title="Materias cursadas" aria-label="Materias cursadas">📚 <span class="lbl">Materias cursadas</span></button>
-      <button class="btn requires-user" id="historyBtn" type="button" title="Expediente" aria-label="Expediente">🔒 <span class="lbl">Expediente</span></button>
-      <button class="btn requires-user" id="settingsBtn" type="button" title="Planificar horario" aria-label="Planificar horario">⚙️ <span class="lbl">Planificar horario</span></button>
-      <button class="btn requires-user" id="shareBtn" type="button" title="Compartir horario" aria-label="Compartir horario">🔗 <span class="lbl">Compartir horario</span></button>
+      <button class="btn requires-user" id="coursesBtn" type="button" title="Materias cursadas" aria-label="Materias cursadas"><span class="ico">📚</span><span class="lbl">Materias cursadas</span></button>
+      <button class="btn requires-user" id="historyBtn" type="button" title="Expediente" aria-label="Expediente"><span class="ico">🔒</span><span class="lbl">Expediente</span></button>
+      <button class="btn requires-user" id="settingsBtn" type="button" title="Planificar horario" aria-label="Planificar horario"><span class="ico">⚙️</span><span class="lbl">Planificar horario</span></button>
+      <button class="btn requires-user" id="shareBtn" type="button" title="Compartir horario" aria-label="Compartir horario"><span class="ico">🔗</span><span class="lbl">Compartir horario</span></button>
       <div class="print-choice requires-user">
         <label for="printTheme">PDF</label>
         <select id="printTheme" aria-label="Tema del PDF">
@@ -999,14 +1104,14 @@ html[data-theme="dark"] .wg-ev{background:hsl(var(--h) 40% 17%);color:hsl(var(--
     </section>
   </aside>
 </div>
-<div class="footer">UNAPEC • V10 • NRC + Sección • Códigos de horario • Pénsum oficial • Supabase</div>
+<div class="footer">NoLag Network • UNAPEC • V11 • NRC + Sección • Códigos de horario • Pénsum oficial • Supabase</div>
 </main>
 
 <!-- ACCOUNT LOGIN -->
 <dialog id="accountDialog">
   <div class="dlgbody">
     <div class="login-shell">
-      <div class="login-logo">🎓</div>
+      <div class="login-logo"><img src="nolag-logo.png" alt="NoLag Network" width="84" height="84"></div>
       <h2 class="login-title">UNAPEC Planner</h2>
       <p class="login-sub">Inicia sesión con tu usuario o correo. Las cuentas nuevas quedan activas inmediatamente al registrarse.</p>
 
@@ -2930,6 +3035,17 @@ populateHistoryPensum();initTheme();renderPeriod();render();renderPensum();rende
   const base=render;
   render=function(){const r=base.apply(this,arguments);try{week()}catch(e){console.error("Vista semanal:",e)}return r};
   try{week()}catch(e){console.error("Vista semanal:",e)}
+})();
+</script>
+<script>
+/* V11: luz que sigue al mouse (como en la tienda NoLag). Se desactiva en pantallas táctiles. */
+(()=>{
+  const c=document.querySelector(".fx-cursor"),g=document.querySelector(".fx-grid");
+  if(!c||!g||matchMedia("(pointer:coarse)").matches)return; // solo sigue al puntero, no anima por sí sola
+  let x=0,y=0,raf=0;
+  addEventListener("pointermove",e=>{x=e.clientX;y=e.clientY;c.classList.add("is-on");
+    if(!raf)raf=requestAnimationFrame(()=>{raf=0;c.style.transform=`translate3d(${x}px,${y}px,0)`;g.style.setProperty("--cx",x+"px");g.style.setProperty("--cy",y+"px")})},{passive:true});
+  document.documentElement.addEventListener("pointerleave",()=>c.classList.remove("is-on"));
 })();
 </script>
 </body>
