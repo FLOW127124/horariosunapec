@@ -1334,6 +1334,8 @@ input[type="time"].tp-native{display:none!important}
 /* ===== V21: secciones oficiales de UNAPEC ===== */
 @media screen{
 dialog.sx-dialog{width:min(640px,calc(100% - 24px))}
+dialog.sx-dialog[open]{display:flex;flex-direction:column}
+.sx-dialog>.dlgbody{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain} /* V21.1: la lista se desplaza dentro de la ventana */
 .sx-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
 .sx-bar .select{flex:1;min-width:200px}
 .sx-note{font-size:.78rem;color:var(--muted)}
@@ -1448,7 +1450,7 @@ dialog.sx-dialog{width:min(640px,calc(100% - 24px))}
     </section>
   </aside>
 </div>
-<div class="footer">NoLag Network • UNAPEC • V21 • NRC + Sección • Códigos de horario • Pénsum oficial • Supabase</div>
+<div class="footer">NoLag Network • UNAPEC • V21.1 • NRC + Sección • Códigos de horario • Pénsum oficial • Supabase</div>
 </main>
 
 <!-- V13: ELEGIR PÉNSUM -->
