@@ -1262,6 +1262,7 @@ dialog.ci-dialog{width:min(560px,calc(100% - 24px));padding:0;overflow:hidden}
   .ps-times{position:relative;border-right:.3mm solid var(--ps-line)}
   .ps-t{position:absolute;right:1.2mm;transform:translateY(-50%);font-family:"Geist Mono",ui-monospace,monospace;font-size:5.5pt;color:var(--ps-muted)}
   .ps-t:first-child{transform:none}
+  .ps-t small{display:block;opacity:.75}
   .ps-col{position:relative;border-left:.3mm solid var(--ps-line);background-image:linear-gradient(var(--ps-line) .2mm,transparent .2mm);background-size:100% var(--hr)}
   .ps-col:nth-child(2 of .ps-col){border-left:0}
   .ps-ev{position:absolute;border-radius:1.6mm;padding:1mm 1.4mm;overflow:hidden;font-size:6.2pt;line-height:1.18;
@@ -1292,6 +1293,18 @@ dialog.ci-dialog{width:min(560px,calc(100% - 24px));padding:0;overflow:hidden}
   .ps-row:last-child{border-bottom:0}
   .ps-row.tot{font-size:10pt;font-weight:800;border-top:.4mm solid var(--ps-text);border-bottom:0;margin-top:1mm;padding-top:1.6mm}
   .ps-foot{margin-top:auto;display:flex;justify-content:space-between;font-size:6.2pt;color:var(--ps-muted);border-top:.25mm solid var(--ps-line);padding-top:2mm}
+}
+
+/* ===== V17: hora normal / militar ===== */
+@media screen{
+.vb-sp{flex:1}
+.clockseg{display:inline-flex;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:3px;gap:2px}
+.clockseg button{border:0;background:transparent;color:var(--muted);padding:7px 11px;border-radius:9px;font-weight:600;font-size:.8rem;font-family:var(--mono)}
+.clockseg button[aria-pressed="true"]{background:var(--surface);color:var(--text);box-shadow:0 0 0 1px rgba(255,38,61,.35),0 1px 3px rgba(0,0,0,.2)}
+.clockseg button:hover{color:var(--text)}
+.mil{opacity:.7;font-weight:500}
+.wg-time small.mil{display:block;font-size:.85em}
+@media (max-width:680px){.viewbar{flex-wrap:wrap}.viewbar h2{flex-basis:100%}.vb-sp{display:none}}
 }
 </style>
 </head>
@@ -1364,7 +1377,7 @@ dialog.ci-dialog{width:min(560px,calc(100% - 24px));padding:0;overflow:hidden}
 
 <div class="dashboard">
   <div class="schedcol" data-view="week">
-    <div class="viewbar"><h2>Tu semana</h2>
+    <div class="viewbar"><h2>Tu semana</h2><span class="vb-sp"></span><div class="clockseg" role="group" aria-label="Formato de hora"><button type="button" data-clock="12" title="Hora normal (1:00 PM)">12h</button><button type="button" data-clock="24" title="Hora militar (13:00)">24h</button><button type="button" data-clock="both" title="Ambas (1:00 PM (13:00))">Ambas</button></div>
       <div class="seg" role="group" aria-label="Vista del horario"><button type="button" data-view="week" aria-pressed="true">🗓️ Semana</button><button type="button" data-view="list" aria-pressed="false">☰ Lista</button></div>
     </div>
     <section id="weekGrid" aria-label="Calendario semanal"></section>
@@ -1385,7 +1398,7 @@ dialog.ci-dialog{width:min(560px,calc(100% - 24px));padding:0;overflow:hidden}
     </section>
   </aside>
 </div>
-<div class="footer">NoLag Network • UNAPEC • V16 • NRC + Sección • Códigos de horario • Pénsum oficial • Supabase</div>
+<div class="footer">NoLag Network • UNAPEC • V17 • NRC + Sección • Códigos de horario • Pénsum oficial • Supabase</div>
 </main>
 
 <!-- V13: ELEGIR PÉNSUM -->
@@ -3674,6 +3687,46 @@ populateHistoryPensum();initTheme();renderPeriod();render();renderPensum();rende
   addEventListener("beforeprint",build);
   document.getElementById("printBtn").addEventListener("click",build,{capture:true}); // antes del window.print() original
   window.__buildPrintSheet=build;
+})();
+</script>
+<script>
+/* V17: formato de hora. Reemplaza fmt(), que usan la lista, el calendario, la ficha y el PDF. */
+(()=>{
+  const KEY="horario_clock_v17",base=fmt;
+  let mode=localStorage.getItem(KEY)||"12";
+  const mil=t=>{const[h,m]=String(t).split(":").map(Number);return `${String(h).padStart(2,"0")}:${String(m).padStart(2,"0")}`};
+  fmt=function(t){
+    if(mode==="24")return mil(t);
+    if(mode==="both")return `${base(t)} (${mil(t)})`;
+    return base(t);
+  };
+  function paint(){document.querySelectorAll(".clockseg button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.clock===mode)))}
+  function set(m,sync){
+    if(!["12","24","both"].includes(m))return;
+    mode=m;localStorage.setItem(KEY,m);paint();
+    try{render()}catch(e){console.warn(e)}
+    if(sync){try{markLocalChange();queueCloudSync()}catch{}}
+  }
+  // Etiquetas de hora del calendario y del PDF: "13" -> "13:00"; "1 PM (13:00)" -> dos líneas
+  function labels(){
+    document.querySelectorAll(".wg-time,.ps-t").forEach(el=>{
+      const t=el.textContent.trim();
+      if(mode==="24"&&/^\d{1,2}$/.test(t))el.textContent=t.padStart(2,"0")+":00";
+      else if(mode==="both"){const m=t.match(/^(.+?) \((\d\d:\d\d)\)$/);if(m)el.innerHTML=`${esc(m[1])}<small class="mil">${m[2]}</small>`}
+    });
+  }
+  const baseRender=render;
+  render=function(){const r=baseRender.apply(this,arguments);try{labels()}catch{}return r};
+  addEventListener("beforeprint",labels);
+  document.getElementById("printBtn").addEventListener("click",labels,{capture:true});
+  document.querySelectorAll(".clockseg button").forEach(b=>b.addEventListener("click",()=>set(b.dataset.clock,true)));
+  paint();
+  if(mode!=="12")try{render()}catch{}
+  // se guarda con el resto de preferencias de la cuenta
+  const baseGP=getPreferences;
+  getPreferences=function(){return {...baseGP.apply(this,arguments),clock:mode}};
+  const baseBundle=applyBundle;
+  applyBundle=async function(bundle){const r=await baseBundle.apply(this,arguments);const c=bundle?.preferences?.clock;if(c&&c!==mode)set(c,false);return r};
 })();
 </script>
 </body>
