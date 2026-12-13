@@ -1422,7 +1422,7 @@ input[type="time"].tp-native{display:none!important}
     </section>
   </aside>
 </div>
-<div class="footer">NoLag Network • UNAPEC • V19 • NRC + Sección • Códigos de horario • Pénsum oficial • Supabase</div>
+<div class="footer">NoLag Network • UNAPEC • V19.1 • NRC + Sección • Códigos de horario • Pénsum oficial • Supabase</div>
 </main>
 
 <!-- V13: ELEGIR PÉNSUM -->
@@ -3762,10 +3762,10 @@ populateHistoryPensum();initTheme();renderPeriod();render();renderPensum();rende
   const mode=()=>localStorage.getItem(KEY)||"12";
   const p2=n=>String(n).padStart(2,"0");
   const h12=h=>`${h%12||12} ${h>=12?"PM":"AM"}`;
-  const hourHTML=h=>{const m=mode();
-    if(m==="24")return `<span class="dd-b">${p2(h)}</span>`;
-    if(m==="12")return `<span class="dd-b">${h%12||12} ${h>=12?"PM":"AM"}</span>`;
-    return `<span class="dd-b">${p2(h)}</span><span class="dd-s">${h12(h)}</span>`};
+  // Siempre se ven las dos: la del formato elegido en negrita y la otra en gris
+  const hourHTML=h=>mode()==="12"
+    ?`<span class="dd-b">${h12(h)}</span><span class="dd-s">${p2(h)}:00</span>`
+    :`<span class="dd-b">${p2(h)}</span><span class="dd-s">${h12(h)}</span>`;
   const minHTML=m=>`<span class="dd-b">${p2(m)}</span><span class="dd-s">min</span>`;
   let openDD=null;
 
