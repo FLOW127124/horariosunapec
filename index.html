@@ -1330,6 +1330,32 @@ input[type="time"].tp-native{display:none!important}
 .dd-opt:hover,.dd-opt.act{background:var(--soft)}
 .dd-opt[aria-selected="true"]{background:linear-gradient(90deg,rgba(255,38,61,.18),rgba(255,38,61,.06));box-shadow:inset 2px 0 0 #ff263d}
 .dd-opt .dd-s{font-size:.88rem}
+
+/* ===== V21: secciones oficiales de UNAPEC ===== */
+@media screen{
+dialog.sx-dialog{width:min(640px,calc(100% - 24px))}
+.sx-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.sx-bar .select{flex:1;min-width:200px}
+.sx-note{font-size:.78rem;color:var(--muted)}
+.sx-list{display:grid;gap:10px}
+.sx-card{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--surface);display:grid;gap:8px}
+.sx-card.mine{border-color:rgba(255,38,61,.55);box-shadow:0 0 0 1px rgba(255,38,61,.25) inset}
+.sx-top{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sx-top b{font-size:1rem}
+.sx-seats{margin-left:auto;font-size:.74rem;font-weight:700;padding:4px 10px;border-radius:999px;border:1px solid var(--line)}
+.sx-seats.ok{color:#10a36b;border-color:color-mix(in srgb,#10a36b 45%,var(--line));background:color-mix(in srgb,#10a36b 10%,transparent)}
+.sx-seats.low{color:#c98a00;border-color:color-mix(in srgb,#c98a00 45%,var(--line));background:color-mix(in srgb,#c98a00 10%,transparent)}
+.sx-seats.full{color:var(--danger);border-color:color-mix(in srgb,var(--danger) 45%,var(--line));background:color-mix(in srgb,var(--danger) 10%,transparent)}
+.sx-prof{font-size:.86rem;color:var(--muted)}
+.sx-meet{display:grid;gap:3px;font-size:.84rem}
+.sx-meet span{color:var(--muted)}
+.sx-clash{font-size:.78rem;color:var(--danger);font-weight:600}
+.sx-foot{display:flex;gap:8px;align-items:center}
+.sx-foot .btn{margin-left:auto}
+.sx-empty{padding:22px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:14px}
+.sx-codebtn{margin-top:6px;font-size:.78rem;padding:5px 10px;height:auto}
+@media (max-width:520px){.sx-seats{margin-left:0}.sx-foot{flex-direction:column;align-items:stretch}.sx-foot .btn{margin-left:0;justify-content:center}}
+}
 </style>
 </head>
 <body>
@@ -1422,7 +1448,7 @@ input[type="time"].tp-native{display:none!important}
     </section>
   </aside>
 </div>
-<div class="footer">NoLag Network • UNAPEC • V20 • NRC + Sección • Códigos de horario • Pénsum oficial • Supabase</div>
+<div class="footer">NoLag Network • UNAPEC • V21 • NRC + Sección • Códigos de horario • Pénsum oficial • Supabase</div>
 </main>
 
 <!-- V13: ELEGIR PÉNSUM -->
@@ -1443,6 +1469,21 @@ input[type="time"].tp-native{display:none!important}
     <span style="flex:1"></span>
     <button class="btn" id="ciClose" type="button">Cerrar</button>
     <button class="btn primary" id="ciEdit" type="button">✏️ Editar</button>
+  </div>
+</dialog>
+
+
+<dialog id="secDialog" class="ci-dialog sx-dialog">
+  <div class="ci-hero" id="sxHero"></div>
+  <div class="dlgbody">
+    <div class="sx-bar"><select class="select" id="sxTerm" aria-label="Cuatrimestre"><option>Cargando cuatrimestres…</option></select><button class="btn" id="sxReload" type="button" title="Actualizar cupos">↻ Actualizar</button></div>
+    <div id="sxList" class="sx-list" aria-live="polite"></div>
+  </div>
+  <div class="dlgactions ci-actions">
+    <span class="sx-note">Datos en vivo del registro oficial de UNAPEC</span>
+    <span style="flex:1"></span>
+    <button class="btn" id="sxManual" type="button">✏️ Agregar manual</button>
+    <button class="btn primary" id="sxClose" type="button">Cerrar</button>
   </div>
 </dialog>
 
@@ -3867,6 +3908,93 @@ populateHistoryPensum();initTheme();renderPeriod();render();renderPensum();rende
   IDS.forEach(id=>{const el=document.getElementById(id);if(el)build(el)});
   const baseRender=render; // el selector 12h/24h/Ambas llama a render()
   render=function(){const r=baseRender.apply(this,arguments);pickers.forEach(f=>{try{f()}catch{}});return r};
+})();
+</script>
+
+<script>
+/* ===== V21: secciones oficiales de UNAPEC (vía Cloudflare, sin iniciar sesión en APEC) ===== */
+(()=>{
+  const API="https://unapec-secciones.francisco0414abreu.workers.dev";
+  const TERM_KEY="horario_term_v21";
+  const dlg=$("#secDialog"),list=$("#sxList"),sel=$("#sxTerm");
+  let code="",terms=null,reqId=0;
+  const get=async path=>{const r=await fetch(API+path);const b=await r.json().catch(()=>({}));if(!r.ok)throw new Error(b.error||"Error "+r.status);return b};
+  const modality=m=>/VIRTUAL/i.test(m||"")?"Virtual":/SEMI|HIBR|MIXT/i.test(m||"")?"Semipresencial":"Presencial";
+  const blocks=sec=>sec.meetings.filter(m=>m.start&&m.end).flatMap(m=>m.days.map(day=>({day,start:m.start,end:m.end,place:m.place})));
+  const clashes=sec=>blocks(sec).flatMap(b=>data.filter(x=>x.code!==code&&x.day===b.day&&mins(x.start)<mins(b.end)&&mins(b.start)<mins(x.end)).map(x=>`${x.code} (${b.day})`));
+
+  async function loadTerms(){
+    if(!terms){terms=await get("/terms")}
+    const saved=localStorage.getItem(TERM_KEY);
+    const def=terms.find(t=>t.code===saved)||terms.find(t=>/ GRADO$/.test(t.description))||terms[0];
+    sel.innerHTML=terms.map(t=>`<option value="${esc(t.code)}"${t.code===def?.code?" selected":""}>${esc(t.description)}</option>`).join("");
+  }
+  async function load(){
+    const id=++reqId;
+    list.innerHTML='<div class="sx-empty">Buscando secciones en UNAPEC…</div>';
+    try{
+      if(!terms)await loadTerms();
+      const d=await get(`/sections?term=${encodeURIComponent(sel.value)}&code=${encodeURIComponent(code)}`);
+      if(id!==reqId)return; // llegó una búsqueda más nueva
+      render(d.sections);
+    }catch(e){
+      if(id!==reqId)return;
+      list.innerHTML=`<div class="sx-empty">No se pudo consultar UNAPEC (${esc(e.message)}).<br>Puedes reintentar con ↻ o agregar la materia manualmente.</div>`;
+    }
+  }
+  function render(secs){
+    if(!secs.length){list.innerHTML=`<div class="sx-empty">${esc(code)} no tiene secciones publicadas en este cuatrimestre.</div>`;return}
+    const mineNrc=new Set(data.filter(x=>x.code===code).map(x=>String(x.nrc||"")));
+    list.innerHTML=secs.map((s,i)=>{
+      const b=blocks(s),c=[...new Set(clashes(s))],mine=mineNrc.has(String(s.nrc));
+      const seat=s.seats<=0?"full":s.seats<=5?"low":"ok";
+      return `<div class="sx-card${mine?" mine":""}">
+        <div class="sx-top"><b>Sección ${esc(s.section)}</b><span class="mbadge">NRC ${esc(s.nrc)}</span><span class="mbadge">${esc(modality(s.modality))}</span>${mine?'<span class="mbadge">En tu horario</span>':""}
+          <span class="sx-seats ${seat}">${s.seats<=0?"Sin cupos":`${s.seats} cupo${s.seats===1?"":"s"} de ${s.max}`}</span></div>
+        <div class="sx-prof">👤 ${esc(s.professor||"Profesor por asignar")}</div>
+        <div class="sx-meet">${b.length?b.map(x=>`<div>🗓️ <b>${esc(x.day)}</b> ${esc(fmt(x.start))} – ${esc(fmt(x.end))}${x.place?` <span>· ${esc(x.place)}</span>`:""}</div>`).join(""):"<div><span>Sin horario fijo publicado</span></div>"}</div>
+        ${c.length?`<div class="sx-clash">⚠️ Choca con ${esc(c.join(", "))}</div>`:""}
+        <div class="sx-foot"><button class="btn ${mine?"":"primary"} small" data-i="${i}" type="button"${b.length&&!mine?"":" disabled"}>${mine?"✓ Ya en tu horario":mineNrc.size?"⇄ Cambiar a esta sección":"＋ Agregar al horario"}</button></div>
+      </div>`}).join("");
+    list.querySelectorAll("button[data-i]").forEach(btn=>btn.addEventListener("click",()=>add(secs[btn.dataset.i])));
+  }
+  function add(s){
+    const had=data.some(x=>x.code===code);
+    if(had&&!confirm(`¿Reemplazar los bloques actuales de ${code} por la sección ${s.section} (NRC ${s.nrc})?`))return;
+    const p=pCourse(code);
+    const items=blocks(s).map(b=>({id:"c-"+Date.now()+"-"+Math.random().toString(36).slice(2,7),code,
+      name:p?.name||s.title||code,credits:p?.credits??s.credits??0,nrc:String(s.nrc),section:String(s.section),
+      professor:s.professor||"Por asignar",modality:modality(s.modality),place:b.place||"",day:b.day,start:b.start,end:b.end,
+      blockLabel:"",possible:false,labFee:code==="ISO200"}));
+    data=data.filter(x=>x.code!==code).concat(items);
+    save();dlg.close();window.render();
+    if(!$("#pensumTab").classList.contains("hidden"))renderPensum();
+  }
+  function open(c){
+    code=String(c||"").toUpperCase().replace(/\s+/g,"");
+    const p=pCourse(code);
+    $("#sxHero").innerHTML=`<button class="btn small ci-x" type="button" aria-label="Cerrar" onclick="this.closest('dialog').close()">✕</button>
+      <div class="ci-code">${esc(code)}</div><div class="ci-name">${esc(p?.name||"Secciones disponibles")}</div>
+      <div class="ci-tags">${p?`<span class="ci-tag">${p.credits} créditos</span>`:""}<span class="ci-tag">Registro oficial UNAPEC</span></div>`;
+    dlg.showModal();load();
+  }
+  window.openSections=open;
+  sel.addEventListener("change",()=>{localStorage.setItem(TERM_KEY,sel.value);load()});
+  $("#sxReload").addEventListener("click",load);
+  $("#sxClose").addEventListener("click",()=>dlg.close());
+  $("#sxManual").addEventListener("click",()=>{dlg.close();baseOpen(null,code)});
+
+  // Agregar desde el pénsum o la búsqueda rápida abre primero las secciones oficiales
+  const baseOpen=openCourse;
+  openCourse=function(id,fromPensumCode){
+    if(!id&&fromPensumCode)return open(fromPensumCode);
+    return baseOpen.apply(this,arguments);
+  };
+  // En el formulario manual: botón para ver las secciones del código escrito
+  const b=document.createElement("button");
+  b.type="button";b.className="btn small sx-codebtn";b.textContent="🔎 Ver secciones oficiales";
+  b.addEventListener("click",()=>{const c=$("#fCode").value.trim();if(!/^[A-Za-z]{2,5}\s*\d{2,4}[A-Za-z]?$/.test(c)){alert("Escribe primero un código válido, por ejemplo ISO100.");return}$("#courseDialog").close();open(c)});
+  $("#fCode").insertAdjacentElement("afterend",b);
 })();
 </script>
 </body>
