@@ -1306,6 +1306,14 @@ dialog.ci-dialog{width:min(560px,calc(100% - 24px));padding:0;overflow:hidden}
 .wg-time small.mil{display:block;font-size:.85em}
 @media (max-width:680px){.viewbar{flex-wrap:wrap}.viewbar h2{flex-basis:100%}.vb-sp{display:none}}
 }
+
+/* ===== V18: selector de hora con formato 12h / 24h / ambas ===== */
+.tp{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.tp select{width:auto;min-width:0;flex:0 0 auto;padding-right:28px;font-variant-numeric:tabular-nums}
+.tp .tp-h{min-width:74px}
+.tp .tp-colon{font-weight:800;color:var(--muted)}
+.tp .tp-eq{font-family:var(--mono);font-size:.78rem;color:var(--muted);padding:4px 8px;border:1px dashed var(--line);border-radius:8px}
+input[type="time"].tp-native{display:none!important}
 </style>
 </head>
 <body>
@@ -1398,7 +1406,7 @@ dialog.ci-dialog{width:min(560px,calc(100% - 24px));padding:0;overflow:hidden}
     </section>
   </aside>
 </div>
-<div class="footer">NoLag Network • UNAPEC • V17 • NRC + Sección • Códigos de horario • Pénsum oficial • Supabase</div>
+<div class="footer">NoLag Network • UNAPEC • V18 • NRC + Sección • Códigos de horario • Pénsum oficial • Supabase</div>
 </main>
 
 <!-- V13: ELEGIR PÉNSUM -->
@@ -3727,6 +3735,54 @@ populateHistoryPensum();initTheme();renderPeriod();render();renderPensum();rende
   getPreferences=function(){return {...baseGP.apply(this,arguments),clock:mode}};
   const baseBundle=applyBundle;
   applyBundle=async function(bundle){const r=await baseBundle.apply(this,arguments);const c=bundle?.preferences?.clock;if(c&&c!==mode)set(c,false);return r};
+})();
+</script>
+<script>
+/* V18: los campos de hora (agregar/editar materia y ficha del estudiante) usan el formato elegido.
+   El <input type="time"> original sigue guardando el valor, así el resto del código no cambia. */
+(()=>{
+  const IDS=["fStart","fEnd","mStart","mEnd"],KEY="horario_clock_v17";
+  const desc=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value");
+  const mode=()=>localStorage.getItem(KEY)||"12";
+  const p2=n=>String(n).padStart(2,"0");
+  const h12=h=>`${h%12||12} ${h>=12?"PM":"AM"}`;
+  const pickers=[];
+  function build(inp){
+    const wrap=document.createElement("div");wrap.className="tp";
+    wrap.innerHTML=`<select class="select tp-h" aria-label="Hora"></select><span class="tp-colon">:</span>
+      <select class="select tp-m" aria-label="Minutos"></select><select class="select tp-ap" aria-label="AM o PM"><option>AM</option><option>PM</option></select><span class="tp-eq"></span>`;
+    inp.classList.add("tp-native");inp.after(wrap);
+    const [H,M,AP]=wrap.querySelectorAll("select"),EQ=wrap.querySelector(".tp-eq");
+    M.innerHTML='<option value="">--</option>'+Array.from({length:60},(_,i)=>`<option value="${p2(i)}">${p2(i)}</option>`).join("");
+    const lab=document.querySelector(`label[for="${inp.id}"]`);if(lab)lab.htmlFor="";
+    function refresh(){
+      const m=mode(),v=desc.get.call(inp),ok=/^\d{1,2}:\d{2}$/.test(v),[hh,mm]=ok?v.split(":").map(Number):[null,null];
+      if(m==="12"){
+        H.innerHTML='<option value="">--</option>'+Array.from({length:12},(_,i)=>`<option value="${i+1}">${i+1}</option>`).join("");
+        H.value=ok?String(hh%12||12):"";AP.value=ok&&hh>=12?"PM":"AM";AP.hidden=false;
+      }else{
+        H.innerHTML='<option value="">--</option>'+Array.from({length:24},(_,i)=>`<option value="${i}">${p2(i)}${m==="both"?` · ${h12(i)}`:""}</option>`).join("");
+        H.value=ok?String(hh):"";AP.hidden=true;
+      }
+      M.value=ok?p2(mm):"";
+      EQ.hidden=!(ok&&m==="both");EQ.textContent=ok?`${fmt(v)}`:"";
+    }
+    function commit(){
+      if(H.value===""||M.value===""){if(H.value===""&&M.value==="")desc.set.call(inp,"");return}
+      let h=Number(H.value);
+      if(mode()==="12"){h=h%12+(AP.value==="PM"?12:0)}
+      desc.set.call(inp,`${p2(h)}:${M.value}`);
+      inp.dispatchEvent(new Event("input",{bubbles:true}));inp.dispatchEvent(new Event("change",{bubbles:true}));
+      refresh();
+    }
+    [H,M,AP].forEach(sel=>sel.addEventListener("change",()=>{if(H.value!==""&&M.value==="")M.value="00";commit()}));
+    // cuando el código asigna inp.value (al abrir el formulario) el selector se actualiza solo
+    Object.defineProperty(inp,"value",{configurable:true,get(){return desc.get.call(inp)},set(v){desc.set.call(inp,v);refresh()}});
+    refresh();pickers.push(refresh);
+  }
+  IDS.forEach(id=>{const el=document.getElementById(id);if(el)build(el)});
+  const baseRender=render; // el selector 12h/24h/Ambas llama a render()
+  render=function(){const r=baseRender.apply(this,arguments);pickers.forEach(f=>{try{f()}catch{}});return r};
 })();
 </script>
 </body>
