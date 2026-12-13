@@ -1422,7 +1422,7 @@ input[type="time"].tp-native{display:none!important}
     </section>
   </aside>
 </div>
-<div class="footer">NoLag Network • UNAPEC • V19.1 • NRC + Sección • Códigos de horario • Pénsum oficial • Supabase</div>
+<div class="footer">NoLag Network • UNAPEC • V20 • NRC + Sección • Códigos de horario • Pénsum oficial • Supabase</div>
 </main>
 
 <!-- V13: ELEGIR PÉNSUM -->
@@ -2625,6 +2625,10 @@ async function apiFetch(path,opts={}){
   return body
 }
 async function profileApi(payload,auth=true){
+  if(auth&&appSession?.refresh_token){ // V20: renovar el token antes de usarlo (una sola renovación a la vez)
+    profileApi.refreshing=profileApi.refreshing||refreshSession().finally(()=>{profileApi.refreshing=null});
+    if(!(await profileApi.refreshing))throw new Error("Tu sesión expiró. Vuelve a iniciar sesión.");
+  }
   const headers=auth&&appSession?.access_token?{Authorization:`Bearer ${appSession.access_token}`}:{};
   return apiFetch(PROFILE_API_FUNCTION,{method:"POST",auth:false,headers,body:JSON.stringify(payload)})
 }
@@ -2715,7 +2719,7 @@ async function sharedSave(){
     lastSharedSyncAt=Date.parse(body.state?.updated_at||"")||Date.now();
     lastSyncAt=Date.now();
     setSyncBadge("☁️ Actualizado","synced")
-  }catch(e){setSyncBadge("☁️ Error","error");console.warn(e)}
+  }catch(e){setSyncBadge("☁️ Error","error");console.warn(e);throw e}
   finally{sharedSyncBusy=false}
 }
 async function applySharedState(state){
@@ -2734,13 +2738,17 @@ async function applySharedState(state){
 }
 async function syncSharedNow(forcePush=false){
   if(!currentUser)return;
-  try{
-    if(forcePush){await sharedSave();return}
-    const remote=await sharedGet(),remoteTs=Date.parse(remote?.updated_at||"")||0;
-    if(remote&&remoteTs>lastSharedSyncAt+500)await applySharedState(remote);
-    else if(lastLocalChange()>lastSharedSyncAt+500)await sharedSave()
-  }catch(e){console.warn("shared sync",e)}
+  if(forcePush){await sharedSave();return}
+  const remote=await sharedGet(),remoteTs=Date.parse(remote?.updated_at||"")||0,local=lastLocalChange();
+  const dirty=lastSharedSyncAt>0&&local>lastSharedSyncAt+500; // solo cuenta si esta página ya cargó la nube
+  if(dirty&&local>=remoteTs)await sharedSave(); // V20: lo local es más nuevo, se envía en vez de perderse
+  else if(remote&&remoteTs>lastSharedSyncAt+500){
+    if(dirty)backupLocal("conflicto"); // otro equipo guardó después: se aplica la nube pero se guarda copia de lo local
+    await applySharedState(remote)
+  }
+  else if(dirty)await sharedSave()
 }
+function backupLocal(tag){try{localStorage.setItem(`horario-respaldo-${tag}`,JSON.stringify({savedAt:new Date().toISOString(),...currentBundle()}))}catch{}}
 async function derivePrivateKey(password,userId){
   const enc=new TextEncoder(),base=await crypto.subtle.importKey("raw",enc.encode(password),"PBKDF2",false,["deriveKey"]);
   const salt=enc.encode("unapec-private-v8:"+userId);
@@ -3124,7 +3132,15 @@ async function loadAccountState(firstLogin=false){
   await loadMyProfile();
   await loadPensumForCareer(userProfile?.career_code||currentUser?.raw?.user_metadata?.career_code||"ISO");
   const shared=await sharedGet();
-  if(shared)await applySharedState(shared);else await sharedSave();
+  const cache=loadUserCache(),localTs=lastLocalChange(),remoteTs=Date.parse(shared?.updated_at||"")||0;
+  if(shared&&cache&&Array.isArray(cache.schedule)&&localTs>remoteTs+1000){
+    // V20: cambios de este equipo que nunca llegaron a la nube; antes se perdían aquí
+    try{localStorage.setItem("horario-respaldo-nube",JSON.stringify(shared))}catch{}
+    await applyBundle(cache);lastSharedSyncAt=remoteTs||1;
+    await sharedSave().catch(e=>console.warn("No se pudo subir lo local:",e));
+  }
+  else if(shared)await applySharedState(shared);
+  else await sharedSave().catch(e=>console.warn(e));
   render();renderUserBar()
 }
 async function cloudSyncNow(silent=false){
@@ -3473,7 +3489,7 @@ populateHistoryPensum();initTheme();renderPeriod();render();renderPensum();rende
   }
   function pick(code){
     const m=getMap();m[career]=code;setMap(m);apply(career);
-    try{save()}catch(e){} // sincroniza la preferencia con la nube junto al resto del estado
+    if(lastSharedSyncAt>0){try{save()}catch(e){}} // V20: solo con la nube ya cargada
     const d=document.getElementById("pensumChooser");if(d?.open){renderChooser();setTimeout(()=>d.close(),350)}
   }
   function renderChooser(){
@@ -3496,7 +3512,7 @@ populateHistoryPensum();initTheme();renderPeriod();render();renderPensum();rende
     if(!CAT?.careers?.[car])return baseLoad.apply(this,arguments);
     career=car;apply(car);
     // Primera vez: preguntar cuál de los dos planes es el suyo (después de que llegue lo sincronizado)
-    if(!getMap()[car]&&!asked){asked=true;setTimeout(()=>{if(!getMap()[car]&&!document.body.classList.contains("auth-locked"))openChooser()},1800)}
+    if(!getMap()[car]&&!asked){asked=true;const t0=Date.now();const wait=()=>{if(getMap()[car])return;if(lastSharedSyncAt>0&&!document.body.classList.contains("auth-locked"))openChooser();else if(Date.now()-t0<30000)setTimeout(wait,600)};setTimeout(wait,1200)}
   };
   const baseGP=getPreferences;
   getPreferences=function(){return {...baseGP.apply(this,arguments),pensumVersions:getMap()}};
@@ -3504,6 +3520,13 @@ populateHistoryPensum();initTheme();renderPeriod();render();renderPensum();rende
   applyBundle=async function(bundle){
     const r=await baseBundle.apply(this,arguments);
     const pv=bundle?.preferences?.pensumVersions;
+    if(pv&&typeof pv==="object"){setMap({...getMap(),...pv});if(career&&CAT?.careers?.[career])apply(career)}
+    return r;
+  };
+  const baseShared=applySharedState;
+  applySharedState=async function(state){
+    const r=await baseShared.apply(this,arguments);
+    const pv=state?.preferences?.pensumVersions;
     if(pv&&typeof pv==="object"){setMap({...getMap(),...pv});if(career&&CAT?.careers?.[career])apply(career)}
     return r;
   };
@@ -3729,7 +3752,7 @@ populateHistoryPensum();initTheme();renderPeriod();render();renderPensum();rende
     if(!["12","24","both"].includes(m))return;
     mode=m;localStorage.setItem(KEY,m);paint();
     try{render()}catch(e){console.warn(e)}
-    if(sync){try{markLocalChange();queueCloudSync()}catch{}}
+    if(sync&&lastSharedSyncAt>0){try{markLocalChange();queueCloudSync()}catch{}}
   }
   // Etiquetas de hora del calendario y del PDF: "13" -> "13:00"; "1 PM (13:00)" -> dos líneas
   function labels(){
@@ -3751,6 +3774,8 @@ populateHistoryPensum();initTheme();renderPeriod();render();renderPensum();rende
   getPreferences=function(){return {...baseGP.apply(this,arguments),clock:mode}};
   const baseBundle=applyBundle;
   applyBundle=async function(bundle){const r=await baseBundle.apply(this,arguments);const c=bundle?.preferences?.clock;if(c&&c!==mode)set(c,false);return r};
+  const baseShared=applySharedState;
+  applySharedState=async function(state){const r=await baseShared.apply(this,arguments);const c=state?.preferences?.clock;if(c&&c!==mode)set(c,false);return r};
 })();
 </script>
 <script>
