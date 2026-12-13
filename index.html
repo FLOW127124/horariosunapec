@@ -1307,13 +1307,29 @@ dialog.ci-dialog{width:min(560px,calc(100% - 24px));padding:0;overflow:hidden}
 @media (max-width:680px){.viewbar{flex-wrap:wrap}.viewbar h2{flex-basis:100%}.vb-sp{display:none}}
 }
 
-/* ===== V18: selector de hora con formato 12h / 24h / ambas ===== */
-.tp{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
-.tp select{width:auto;min-width:0;flex:0 0 auto;padding-right:28px;font-variant-numeric:tabular-nums}
-.tp .tp-h{min-width:74px}
-.tp .tp-colon{font-weight:800;color:var(--muted)}
-.tp .tp-eq{font-family:var(--mono);font-size:.78rem;color:var(--muted);padding:4px 8px;border:1px dashed var(--line);border-radius:8px}
+
+/* ===== V19: selector de hora con lista propia (hora 24h en negrita + 12h al lado) ===== */
 input[type="time"].tp-native{display:none!important}
+.tp{display:flex;gap:6px;align-items:center}
+.tp .tp-colon{font-weight:800;color:var(--muted)}
+.dd-btn{display:flex;align-items:center;gap:8px;min-width:0;flex:1;height:44px;padding:0 12px;border:1px solid var(--line);border-radius:12px;
+  background:var(--surface);color:var(--text);font:inherit;cursor:pointer;text-align:left;transition:border-color .15s,box-shadow .15s}
+.dd-btn:hover{border-color:color-mix(in srgb,var(--text) 25%,var(--line))}
+.dd-btn[aria-expanded="true"],.dd-btn:focus-visible{outline:none;border-color:#ff263d;box-shadow:0 0 0 3px rgba(255,38,61,.18)}
+.dd-btn .dd-v{flex:1;display:flex;align-items:baseline;gap:8px;min-width:0;white-space:nowrap}
+.dd-btn .dd-chev{color:var(--muted);font-size:.8rem;transition:transform .15s}
+.dd-btn[aria-expanded="true"] .dd-chev{transform:rotate(180deg)}
+.dd-b{font-weight:700;font-variant-numeric:tabular-nums}
+.dd-s{color:var(--muted);font-size:.86em;font-variant-numeric:tabular-nums}
+.dd-ph{color:var(--muted)}
+.tp .dd-h{flex:1.4}.tp .dd-m{flex:1}
+.dd-pop{position:fixed;inset:auto;margin:0;padding:6px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--text);
+  box-shadow:0 18px 50px -12px rgba(0,0,0,.55);max-height:320px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.dd-pop:popover-open{display:block}
+.dd-opt{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:8px 12px;border-radius:9px;cursor:pointer;font-size:.95rem;scroll-margin:6px}
+.dd-opt:hover,.dd-opt.act{background:var(--soft)}
+.dd-opt[aria-selected="true"]{background:linear-gradient(90deg,rgba(255,38,61,.18),rgba(255,38,61,.06));box-shadow:inset 2px 0 0 #ff263d}
+.dd-opt .dd-s{font-size:.88rem}
 </style>
 </head>
 <body>
@@ -1406,7 +1422,7 @@ input[type="time"].tp-native{display:none!important}
     </section>
   </aside>
 </div>
-<div class="footer">NoLag Network • UNAPEC • V18 • NRC + Sección • Códigos de horario • Pénsum oficial • Supabase</div>
+<div class="footer">NoLag Network • UNAPEC • V19 • NRC + Sección • Códigos de horario • Pénsum oficial • Supabase</div>
 </main>
 
 <!-- V13: ELEGIR PÉNSUM -->
@@ -3738,45 +3754,88 @@ populateHistoryPensum();initTheme();renderPeriod();render();renderPensum();rende
 })();
 </script>
 <script>
-/* V18: los campos de hora (agregar/editar materia y ficha del estudiante) usan el formato elegido.
-   El <input type="time"> original sigue guardando el valor, así el resto del código no cambia. */
+/* V19: campos de hora (agregar/editar materia y ficha del estudiante) con lista propia.
+   Formato según el selector 12h / 24h / Ambas. El <input type="time"> original sigue guardando el valor. */
 (()=>{
   const IDS=["fStart","fEnd","mStart","mEnd"],KEY="horario_clock_v17";
   const desc=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value");
   const mode=()=>localStorage.getItem(KEY)||"12";
   const p2=n=>String(n).padStart(2,"0");
   const h12=h=>`${h%12||12} ${h>=12?"PM":"AM"}`;
+  const hourHTML=h=>{const m=mode();
+    if(m==="24")return `<span class="dd-b">${p2(h)}</span>`;
+    if(m==="12")return `<span class="dd-b">${h%12||12} ${h>=12?"PM":"AM"}</span>`;
+    return `<span class="dd-b">${p2(h)}</span><span class="dd-s">${h12(h)}</span>`};
+  const minHTML=m=>`<span class="dd-b">${p2(m)}</span><span class="dd-s">min</span>`;
+  let openDD=null;
+
+  // Lista desplegable reutilizable
+  function dropdown(host,cls,label,count,render,onPick){
+    const btn=document.createElement("button");btn.type="button";btn.className="dd-btn "+cls;
+    btn.setAttribute("aria-haspopup","listbox");btn.setAttribute("aria-expanded","false");btn.setAttribute("aria-label",label);
+    btn.innerHTML='<span class="dd-v"></span><span class="dd-chev">▾</span>';
+    const pop=document.createElement("div");pop.className="dd-pop";pop.setAttribute("role","listbox");pop.setAttribute("aria-label",label);
+    if("popover" in HTMLElement.prototype)pop.popover="manual";else pop.style.display="none"; // capa superior: no la recortan los diálogos
+    (host||document.body).appendChild(pop); // dentro del <dialog>: fuera de él, un diálogo modal bloquea los clics
+    let value=null,act=-1;
+    const opts=()=>[...pop.children];
+    function fill(){pop.innerHTML=Array.from({length:count},(_,i)=>`<div class="dd-opt" role="option" data-v="${i}" aria-selected="${i===value}">${render(i)}</div>`).join("")}
+    function show(){btn.querySelector(".dd-v").innerHTML=value===null?'<span class="dd-ph">--</span>':render(value)}
+    function mark(i){act=Math.max(0,Math.min(count-1,i));opts().forEach((o,k)=>o.classList.toggle("act",k===act));const o=opts()[act];if(o){if(o.offsetTop<pop.scrollTop)pop.scrollTop=o.offsetTop-6;else if(o.offsetTop+o.offsetHeight>pop.scrollTop+pop.clientHeight)pop.scrollTop=o.offsetTop+o.offsetHeight-pop.clientHeight+6}}
+    function place(){
+      const r=btn.getBoundingClientRect(),w=Math.max(r.width,150),h=Math.min(320,pop.scrollHeight||320);
+      const below=innerHeight-r.bottom-8,top=below>=Math.min(h,220)||below>r.top?r.bottom+6:r.top-6-Math.min(h,r.top-12);
+      Object.assign(pop.style,{left:Math.min(r.left,innerWidth-w-8)+"px",top:top+"px",width:w+"px",maxHeight:Math.max(160,below>=Math.min(h,220)||below>r.top?below-8:r.top-18)+"px"});
+    }
+    function open(){
+      if(openDD&&openDD!==api)openDD.close();
+      fill();pop.popover?pop.showPopover():pop.style.display="block";place();openDD=api;btn.setAttribute("aria-expanded","true");
+      const sel=value===null?(cls==="dd-h"?8:0):value;mark(sel);const so=opts()[sel];pop.scrollTop=so.offsetTop-pop.clientHeight/2+so.offsetHeight/2; // sin scrollIntoView: movería el formulario
+    }
+    function close(){if(openDD!==api)return;pop.popover?pop.hidePopover():pop.style.display="none";openDD=null;btn.setAttribute("aria-expanded","false")}
+    function pick(i){value=i;show();close();btn.focus();onPick(i)}
+    btn.addEventListener("click",()=>openDD===api?close():open());
+    btn.addEventListener("keydown",e=>{
+      const isOpen=openDD===api;
+      if(["ArrowDown","ArrowUp"].includes(e.key)){e.preventDefault();if(!isOpen)return open();mark(act+(e.key==="ArrowDown"?1:-1))}
+      else if(e.key==="PageDown"||e.key==="PageUp"){if(isOpen){e.preventDefault();mark(act+(e.key==="PageDown"?6:-6))}}
+      else if((e.key==="Enter"||e.key===" ")&&isOpen){e.preventDefault();pick(act)}
+      else if(e.key==="Escape"&&isOpen){e.preventDefault();e.stopPropagation();close()} // no cierra el diálogo
+      else if(e.key==="Tab")close();
+    });
+    pop.addEventListener("mousedown",e=>e.preventDefault()); // mantener el foco en el botón
+    pop.addEventListener("click",e=>{const o=e.target.closest(".dd-opt");if(o)pick(Number(o.dataset.v))});
+    const api={btn,close,refresh:()=>{show();if(openDD===api){fill();mark(act)}},set:v=>{value=v;show()}};
+    return api;
+  }
+  document.addEventListener("mousedown",e=>{if(openDD&&!openDD.btn.contains(e.target)&&!e.target.closest(".dd-pop"))openDD.close()},true);
+  addEventListener("resize",()=>openDD&&openDD.close());
+  document.addEventListener("scroll",e=>{if(openDD&&!(e.target.closest&&e.target.closest(".dd-pop")))openDD.close()},true);
+  document.querySelectorAll("dialog").forEach(d=>d.addEventListener("close",()=>openDD&&openDD.close()));
+
   const pickers=[];
   function build(inp){
     const wrap=document.createElement("div");wrap.className="tp";
-    wrap.innerHTML=`<select class="select tp-h" aria-label="Hora"></select><span class="tp-colon">:</span>
-      <select class="select tp-m" aria-label="Minutos"></select><select class="select tp-ap" aria-label="AM o PM"><option>AM</option><option>PM</option></select><span class="tp-eq"></span>`;
     inp.classList.add("tp-native");inp.after(wrap);
-    const [H,M,AP]=wrap.querySelectorAll("select"),EQ=wrap.querySelector(".tp-eq");
-    M.innerHTML='<option value="">--</option>'+Array.from({length:60},(_,i)=>`<option value="${p2(i)}">${p2(i)}</option>`).join("");
-    const lab=document.querySelector(`label[for="${inp.id}"]`);if(lab)lab.htmlFor="";
-    function refresh(){
-      const m=mode(),v=desc.get.call(inp),ok=/^\d{1,2}:\d{2}$/.test(v),[hh,mm]=ok?v.split(":").map(Number):[null,null];
-      if(m==="12"){
-        H.innerHTML='<option value="">--</option>'+Array.from({length:12},(_,i)=>`<option value="${i+1}">${i+1}</option>`).join("");
-        H.value=ok?String(hh%12||12):"";AP.value=ok&&hh>=12?"PM":"AM";AP.hidden=false;
-      }else{
-        H.innerHTML='<option value="">--</option>'+Array.from({length:24},(_,i)=>`<option value="${i}">${p2(i)}${m==="both"?` · ${h12(i)}`:""}</option>`).join("");
-        H.value=ok?String(hh):"";AP.hidden=true;
-      }
-      M.value=ok?p2(mm):"";
-      EQ.hidden=!(ok&&m==="both");EQ.textContent=ok?`${fmt(v)}`:"";
-    }
+    const lab=document.querySelector(`label[for="${inp.id}"]`);
+    let hh=null,mm=null;
     function commit(){
-      if(H.value===""||M.value===""){if(H.value===""&&M.value==="")desc.set.call(inp,"");return}
-      let h=Number(H.value);
-      if(mode()==="12"){h=h%12+(AP.value==="PM"?12:0)}
-      desc.set.call(inp,`${p2(h)}:${M.value}`);
+      if(hh===null)return;
+      if(mm===null){mm=0;M.set(0)}
+      desc.set.call(inp,`${p2(hh)}:${p2(mm)}`);
       inp.dispatchEvent(new Event("input",{bubbles:true}));inp.dispatchEvent(new Event("change",{bubbles:true}));
-      refresh();
     }
-    [H,M,AP].forEach(sel=>sel.addEventListener("change",()=>{if(H.value!==""&&M.value==="")M.value="00";commit()}));
-    // cuando el código asigna inp.value (al abrir el formulario) el selector se actualiza solo
+    const host=inp.closest("dialog");
+    const H=dropdown(host,"dd-h","Hora",24,hourHTML,v=>{hh=v;commit()});
+    const M=dropdown(host,"dd-m","Minutos",60,minHTML,v=>{mm=v;commit()});
+    const colon=document.createElement("span");colon.className="tp-colon";colon.textContent=":";
+    wrap.append(H.btn,colon,M.btn);
+    if(lab){lab.htmlFor="";lab.addEventListener("click",()=>H.btn.focus())}
+    function refresh(){
+      const v=desc.get.call(inp),ok=/^\d{1,2}:\d{2}$/.test(v);
+      [hh,mm]=ok?v.split(":").map(Number):[null,null];H.set(hh);M.set(mm);H.refresh();
+    }
+    // cuando el código asigna inp.value (al abrir el formulario) la lista se actualiza sola
     Object.defineProperty(inp,"value",{configurable:true,get(){return desc.get.call(inp)},set(v){desc.set.call(inp,v);refresh()}});
     refresh();pickers.push(refresh);
   }
