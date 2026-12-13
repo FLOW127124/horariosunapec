@@ -1231,6 +1231,68 @@ dialog.ci-dialog{width:min(560px,calc(100% - 24px));padding:0;overflow:hidden}
 .ci-actions{display:flex;gap:8px;align-items:center}
 @media (max-width:520px){.ci-grid{grid-template-columns:1fr}.ci-actions .btn{flex:1;justify-content:center}.ci-actions span{display:none}}
 }
+
+/* ===== V16: hoja de impresión / PDF nueva ===== */
+#printSheet{display:none}
+@media print{
+  @page{size:A4 landscape;margin:8mm}
+  body>*:not(#printSheet){display:none!important}
+  body{background:#fff!important;margin:0!important;padding:0!important}
+  #printSheet{display:block!important;font-family:"Geist","Inter",system-ui,sans-serif;color:var(--ps-text);
+    --ps-bg:#fff;--ps-text:#101218;--ps-muted:#5d6472;--ps-line:#dfe2e8;--ps-soft:#f5f6f8;--ps-accent:#e11d36;--ps-l:94%;--ps-l2:40%;--ps-s:85%}
+  html[data-print-theme="dark"] body{background:#0b0c10!important}
+  html[data-print-theme="dark"] #printSheet{--ps-bg:#0b0c10;--ps-text:#eef0f4;--ps-muted:#9aa1ad;--ps-line:#262a33;--ps-soft:#14161c;--ps-accent:#ff3b52;--ps-l:20%;--ps-l2:72%;--ps-s:45%}
+  .ps-page{background:var(--ps-bg);height:194mm;display:flex;flex-direction:column;gap:4mm;break-after:page;overflow:hidden}
+  .ps-page:last-child{break-after:auto}
+  .ps-head{display:flex;align-items:center;gap:4mm;padding-bottom:3mm;border-bottom:.6mm solid var(--ps-accent)}
+  .ps-head img{width:13mm;height:13mm;border-radius:3mm}
+  .ps-title{flex:1;min-width:0}
+  .ps-kicker{font-family:"Geist Mono",ui-monospace,monospace;font-size:6.5pt;letter-spacing:.16em;color:var(--ps-accent);font-weight:700}
+  .ps-title h1{font-size:17pt;margin:.5mm 0 0;line-height:1.1;font-weight:800;letter-spacing:-.01em}
+  .ps-title p{margin:.8mm 0 0;font-size:8pt;color:var(--ps-muted)}
+  .ps-kpis{display:flex;gap:2mm}
+  .ps-kpi{border:.3mm solid var(--ps-line);background:var(--ps-soft);border-radius:2.5mm;padding:1.6mm 3mm;min-width:22mm}
+  .ps-kpi small{display:block;font-family:"Geist Mono",ui-monospace,monospace;font-size:5.5pt;letter-spacing:.1em;color:var(--ps-muted);text-transform:uppercase}
+  .ps-kpi b{font-size:12pt;font-weight:800;font-variant-numeric:tabular-nums}
+  .ps-kpi.hot{background:var(--ps-accent);border-color:var(--ps-accent);color:#fff}.ps-kpi.hot small{color:rgba(255,255,255,.85)}
+  .ps-grid{flex:1;display:grid;grid-template-columns:11mm repeat(var(--cols),minmax(0,1fr));grid-template-rows:7mm 1fr;border:.3mm solid var(--ps-line);border-radius:2.5mm;overflow:hidden}
+  .ps-dh{display:flex;align-items:center;justify-content:center;gap:1.5mm;font-size:7pt;font-weight:700;letter-spacing:.06em;background:var(--ps-soft);border-left:.3mm solid var(--ps-line);border-bottom:.3mm solid var(--ps-line)}
+  .ps-dh small{font-weight:500;color:var(--ps-muted);letter-spacing:0}
+  .ps-dh:first-child{border-left:0}
+  .ps-times{position:relative;border-right:.3mm solid var(--ps-line)}
+  .ps-t{position:absolute;right:1.2mm;transform:translateY(-50%);font-family:"Geist Mono",ui-monospace,monospace;font-size:5.5pt;color:var(--ps-muted)}
+  .ps-t:first-child{transform:none}
+  .ps-col{position:relative;border-left:.3mm solid var(--ps-line);background-image:linear-gradient(var(--ps-line) .2mm,transparent .2mm);background-size:100% var(--hr)}
+  .ps-col:nth-child(2 of .ps-col){border-left:0}
+  .ps-ev{position:absolute;border-radius:1.6mm;padding:1mm 1.4mm;overflow:hidden;font-size:6.2pt;line-height:1.18;
+    background:hsl(var(--h) var(--ps-s) var(--ps-l));border-left:.9mm solid hsl(var(--h) 70% 46%);color:var(--ps-text)}
+  .ps-ev b{display:block;font-size:7pt;color:hsl(var(--h) 70% var(--ps-l2))}
+  .ps-ev .tm{font-family:"Geist Mono",ui-monospace,monospace;font-size:5.4pt;color:var(--ps-muted)}
+  .ps-ev .nm{display:block;font-weight:600}
+  .ps-ev .pl{display:block;color:var(--ps-muted);font-size:5.6pt}
+  .ps-ev.virtual{background-image:repeating-linear-gradient(135deg,transparent 0 1.6mm,rgba(127,127,127,.12) 1.6mm 3.2mm)}
+  .ps-ev.possible{outline:.4mm dashed #d97706;outline-offset:-.4mm}
+  .ps-ev.clash{outline:.5mm solid var(--ps-accent);outline-offset:-.5mm}
+  .ps-legend{display:flex;gap:5mm;font-size:6.5pt;color:var(--ps-muted);align-items:center}
+  .ps-legend i{display:inline-block;width:3.5mm;height:2.5mm;border-radius:.6mm;margin-right:1.2mm;vertical-align:middle;background:var(--ps-soft);border:.3mm solid var(--ps-line)}
+  .ps-legend .sp{flex:1}
+  .ps-legend,.ps-foot{padding-left:1mm;padding-right:1mm}
+  .ps-table{width:100%;border-collapse:collapse;font-size:7.4pt}
+  .ps-table th{text-align:left;font-family:"Geist Mono",ui-monospace,monospace;font-size:5.8pt;letter-spacing:.1em;text-transform:uppercase;color:var(--ps-muted);font-weight:600;padding:1.6mm 2mm;border-bottom:.4mm solid var(--ps-text)}
+  .ps-table td{padding:1.7mm 2mm;border-bottom:.25mm solid var(--ps-line);vertical-align:top}
+  .ps-table tr{break-inside:avoid}
+  .ps-table .cd{font-weight:800;white-space:nowrap}
+  .ps-table .sw{display:inline-block;width:2.4mm;height:2.4mm;border-radius:.6mm;background:hsl(var(--h) 70% 46%);margin-right:1.5mm;vertical-align:middle}
+  .ps-table .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .ps-table .muted{color:var(--ps-muted)}
+  .ps-bottom{display:grid;grid-template-columns:1fr 70mm;gap:5mm;align-items:start}
+  .ps-box{border:.3mm solid var(--ps-line);border-radius:2.5mm;padding:3mm 3.5mm;background:var(--ps-soft);font-size:7.4pt}
+  .ps-box h3{margin:0 0 2mm;font-family:"Geist Mono",ui-monospace,monospace;font-size:6pt;letter-spacing:.12em;color:var(--ps-muted);text-transform:uppercase}
+  .ps-row{display:flex;justify-content:space-between;gap:3mm;padding:.9mm 0;border-bottom:.25mm dashed var(--ps-line)}
+  .ps-row:last-child{border-bottom:0}
+  .ps-row.tot{font-size:10pt;font-weight:800;border-top:.4mm solid var(--ps-text);border-bottom:0;margin-top:1mm;padding-top:1.6mm}
+  .ps-foot{margin-top:auto;display:flex;justify-content:space-between;font-size:6.2pt;color:var(--ps-muted);border-top:.25mm solid var(--ps-line);padding-top:2mm}
+}
 </style>
 </head>
 <body>
@@ -1323,7 +1385,7 @@ dialog.ci-dialog{width:min(560px,calc(100% - 24px));padding:0;overflow:hidden}
     </section>
   </aside>
 </div>
-<div class="footer">NoLag Network • UNAPEC • V15 • NRC + Sección • Códigos de horario • Pénsum oficial • Supabase</div>
+<div class="footer">NoLag Network • UNAPEC • V16 • NRC + Sección • Códigos de horario • Pénsum oficial • Supabase</div>
 </main>
 
 <!-- V13: ELEGIR PÉNSUM -->
@@ -1332,6 +1394,8 @@ dialog.ci-dialog{width:min(560px,calc(100% - 24px));padding:0;overflow:hidden}
   <div class="dlgbody"><div class="pv-cards" id="pvCards"></div>
     <p class="pv-note">Lo encuentras en tu <b>autoservicio / kárdex</b> de UNAPEC como “Código pensum”. Puedes cambiarlo luego desde el menú <b>Pénsum</b> o en <b>Planificar horario → Pénsum</b>.</p></div>
 </dialog>
+
+<div id="printSheet" aria-hidden="true"></div>
 
 <!-- V15: DETALLES DE MATERIA -->
 <dialog id="courseInfo" class="ci-dialog">
@@ -3533,6 +3597,83 @@ populateHistoryPensum();initTheme();renderPeriod();render();renderPensum();rende
     show(el.dataset.id);
   };
   ["click","keydown"].forEach(t=>{document.getElementById("schedule").addEventListener(t,open);document.getElementById("weekGrid").addEventListener(t,open)});
+})();
+</script>
+<script>
+/* V16: PDF nuevo — página 1 calendario semanal, página 2 lista de materias y costos. Se arma justo antes de imprimir. */
+(()=>{
+  const sheet=document.getElementById("printSheet");
+  const hue=s=>{let h=7;for(const c of String(s))h=(h*31+c.charCodeAt(0))%360;return h};
+  const ok=x=>x&&DAYS.includes(x.day)&&/^\d{1,2}:\d{2}$/.test(x.start||"")&&/^\d{1,2}:\d{2}$/.test(x.end||"")&&mins(x.end)>mins(x.start);
+  const has=v=>v!==undefined&&v!==null&&String(v).trim()!=="";
+  function head(sub){
+    const name=(typeof currentUser!=="undefined"&&currentUser?.displayName)||"";
+    const pm=typeof currentPensumMeta!=="undefined"&&currentPensumMeta?`${currentPensumMeta.career_name} · Pénsum ${currentPensumMeta.pensum_code}`:"";
+    const per=academicPeriod?.label?`Periodo ${academicPeriod.label}`:"Próximo cuatrimestre";
+    const dates=[academicPeriod?.start,academicPeriod?.end].filter(Boolean).join(" → ");
+    return `<header class="ps-head"><img src="nolag-logo.png" alt="">
+      <div class="ps-title"><div class="ps-kicker">HORARIOS UNAPEC · ${esc(sub)}</div>
+        <h1>${esc(name?`Horario de ${name}`:"Mi horario")}</h1>
+        <p>${[per,dates,pm].filter(Boolean).map(esc).join(" · ")}</p></div>
+      <div class="ps-kpis">
+        <div class="ps-kpi hot"><small>Créditos</small><b>${totalCredits()}</b></div>
+        <div class="ps-kpi"><small>Materias</small><b>${uniqueCourses().length}</b></div>
+        <div class="ps-kpi"><small>Horas / semana</small><b>${duration(data.filter(ok).reduce((t,x)=>t+mins(x.end)-mins(x.start),0))}</b></div>
+        <div class="ps-kpi"><small>Costo estimado</small><b>${money(totalCost())}</b></div>
+      </div></header>`;
+  }
+  const foot=n=>`<footer class="ps-foot"><span>horariosunapec.nolagnetwork.net · By Francisco Abreu</span><span>Generado el ${new Date().toLocaleDateString("es-DO",{day:"numeric",month:"long",year:"numeric"})} · Página ${n} de 2</span></footer>`;
+
+  function weekPage(){
+    const items=data.filter(ok);
+    if(!items.length)return `<section class="ps-page">${head("CALENDARIO SEMANAL")}<div class="ps-box" style="margin:auto">No hay clases en el horario.</div>${foot(1)}</section>`;
+    const days=DAYS.filter((d,i)=>i<5||items.some(x=>x.day===d));
+    const lo=Math.floor(Math.min(...items.map(x=>mins(x.start)))/60)*60,hi=Math.ceil(Math.max(...items.map(x=>mins(x.end)))/60)*60,span=hi-lo;
+    const pct=m=>(m-lo)/span*100;
+    let times="";for(let m=lo;m<hi;m+=60)times+=`<span class="ps-t" style="top:${pct(m)}%">${fmt(String(m/60).padStart(2,"0")+":00").replace(":00","")}</span>`;
+    const cols=days.map(d=>{
+      const ev=items.filter(x=>x.day===d).sort((a,b)=>mins(a.start)-mins(b.start)),lanes=[];
+      const placed=ev.map(x=>{const s=mins(x.start),e=mins(x.end);let l=lanes.findIndex(end=>end<=s);if(l<0){l=lanes.length;lanes.push(e)}else lanes[l]=e;return{x,s,e,l}});
+      const n=Math.max(lanes.length,1);
+      return `<div class="ps-col">${placed.map(({x,s,e,l})=>{
+        const clash=placed.some(o=>o.x!==x&&o.s<e&&s<o.e),cls=[x.modality==="Virtual"?"virtual":"",x.possible?"possible":"",clash?"clash":""].join(" ");
+        return `<div class="ps-ev ${cls}" style="--h:${hue(x.code)};top:calc(${pct(s)}% + .4mm);height:calc(${(e-s)/span*100}% - .8mm);left:calc(${l/n*100}% + .8mm);width:calc(${100/n}% - 1.6mm)">
+          <span class="tm">${fmt(x.start)} – ${fmt(x.end)}</span><b>${esc(x.code)}</b><span class="nm">${esc(x.name)}</span>
+          <span class="pl">${x.modality==="Virtual"?"Virtual":esc(x.place||"Presencial")}${has(x.nrc)?` · NRC ${esc(x.nrc)}`:""}</span></div>`}).join("")}</div>`}).join("");
+    const heads=days.map(d=>{const c=items.filter(x=>x.day===d).length;return `<div class="ps-dh">${d.toUpperCase()} <small>${c?c+(c===1?" clase":" clases"):"libre"}</small></div>`}).join("");
+    const cf=conflicts().length;
+    return `<section class="ps-page">${head("CALENDARIO SEMANAL")}
+      <div class="ps-grid" style="--cols:${days.length};--hr:${100/(span/60)}%"><div class="ps-dh"></div>${heads}<div class="ps-times">${times}</div>${cols}</div>
+      <div class="ps-legend"><span><i></i>Presencial</span><span><i style="background-image:repeating-linear-gradient(135deg,transparent 0 1mm,rgba(127,127,127,.35) 1mm 2mm)"></i>Virtual</span>
+        <span><i style="outline:.4mm dashed #d97706"></i>Posible cambio</span><span><i style="outline:.5mm solid var(--ps-accent)"></i>Choque</span><span class="sp"></span>
+        <span>${cf?`⚠️ ${cf} choque(s) de horario`:"✓ Sin choques de horario"}</span></div>
+      ${foot(1)}</section>`;
+  }
+  function listPage(){
+    const groups=new Map();
+    data.filter(ok).sort((a,b)=>DAYS.indexOf(a.day)-DAYS.indexOf(b.day)||mins(a.start)-mins(b.start)).forEach(x=>{const k=String(x.code).toUpperCase();if(!groups.has(k))groups.set(k,[]);groups.get(k).push(x)});
+    const rows=[...groups.values()].map(bs=>{const x=bs[0];
+      return `<tr><td class="cd"><span class="sw" style="--h:${hue(x.code)}"></span>${esc(x.code)}</td><td>${esc(x.name)}${x.possible?' <span class="muted">(posible cambio)</span>':""}</td>
+        <td class="num">${Number(x.credits)||0}</td><td>${bs.map(b=>`${esc(b.day.slice(0,3))} ${fmt(b.start)}–${fmt(b.end)}`).join("<br>")}</td>
+        <td>${[...new Set(bs.map(b=>b.modality==="Virtual"?"Virtual":(b.place||"Presencial")))].map(esc).join("<br>")}</td>
+        <td>${has(x.professor)?esc(x.professor):"—"}</td><td class="num">${has(x.nrc)?esc(x.nrc):"—"}</td><td class="num">${has(x.section)?esc(x.section):"—"}</td></tr>`}).join("");
+    const cr=totalCredits(),c=costConfig,labs=typeof labCourses==="function"?labCourses().length:0;
+    const lines=[[`${cr} créditos × ${money(c.creditRate)}`,cr*c.creditRate]];
+    if(c.includeTech)lines.push(["Recursos tecnológicos",c.techFee]);
+    if(labs)lines.push([`Laboratorio (${labs} materia${labs===1?"":"s"})`,labs*c.labFeeRate]);
+    if(c.includeCard)lines.push(["Servicio de carnet",c.cardFee]);
+    return `<section class="ps-page">${head("DETALLE DE MATERIAS")}
+      <table class="ps-table"><thead><tr><th>Código</th><th>Materia</th><th class="num">Cr.</th><th>Días y horas</th><th>Lugar</th><th>Profesor/a</th><th class="num">NRC</th><th class="num">Sec.</th></tr></thead>
+        <tbody>${rows||'<tr><td colspan="8" class="muted">No hay materias.</td></tr>'}</tbody></table>
+      <div class="ps-bottom"><div></div><div class="ps-box"><h3>Estimado de matrícula</h3>
+        ${lines.map(([k,v])=>`<div class="ps-row"><span>${esc(k)}</span><b>${money(v)}</b></div>`).join("")}
+        <div class="ps-row tot"><span>Total estimado</span><span>${money(totalCost())}</span></div></div></div>
+      ${foot(2)}</section>`;
+  }
+  function build(){try{sheet.innerHTML=weekPage()+listPage()}catch(e){console.error("PDF:",e)}}
+  addEventListener("beforeprint",build);
+  document.getElementById("printBtn").addEventListener("click",build,{capture:true}); // antes del window.print() original
+  window.__buildPrintSheet=build;
 })();
 </script>
 </body>
