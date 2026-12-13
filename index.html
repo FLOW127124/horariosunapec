@@ -1201,6 +1201,36 @@ dialog.admin-x{width:min(1100px,96vw)}
   #usersList.user-list{max-height:none}
 }
 }
+
+/* ===== V15: detalles de materia ===== */
+@media screen{
+.cardx[data-id],.wg-ev[data-id]{cursor:pointer}
+.cardx[data-id]:hover{border-color:rgba(255,38,61,.45)}
+.cardx[data-id]:focus-visible,.wg-ev[data-id]:focus-visible{outline:2px solid #ff263d;outline-offset:2px}
+.wg-ev[data-id]:hover{filter:brightness(1.12);z-index:3}
+dialog.ci-dialog{width:min(560px,calc(100% - 24px));padding:0;overflow:hidden}
+.ci-hero{position:relative;padding:22px 22px 18px;color:#fff;
+  background:linear-gradient(135deg,hsl(var(--h,350) 75% 45%),hsl(calc(var(--h,350) + 35) 70% 26%))}
+.ci-hero .ci-x{position:absolute;top:12px;right:12px;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.25);color:#fff}
+.ci-code{font-family:var(--mono);font-size:.8rem;letter-spacing:.12em;opacity:.85}
+.ci-name{font-size:1.35rem;font-weight:800;line-height:1.2;margin:4px 40px 10px 0}
+.ci-tags{display:flex;gap:6px;flex-wrap:wrap}
+.ci-tag{font-size:.72rem;font-weight:600;padding:4px 9px;border-radius:999px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.22)}
+.ci-tag.warn{background:rgba(255,190,40,.25);border-color:rgba(255,190,40,.5)}
+.ci-tag.bad{background:rgba(0,0,0,.3);border-color:rgba(255,255,255,.4)}
+.ci-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ci-item{border:1px solid var(--line);background:var(--soft);border-radius:12px;padding:10px 12px;min-width:0}
+.ci-item.full{grid-column:1/-1}
+.ci-item small{display:block;font-family:var(--mono);font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:3px}
+.ci-item b{font-weight:650;overflow-wrap:anywhere}
+.ci-sec{margin:16px 0 8px;font-family:var(--mono);font-size:.66rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.ci-list{display:grid;gap:6px}
+.ci-li{display:flex;justify-content:space-between;gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px 11px;font-size:.84rem;background:var(--surface)}
+.ci-li.bad{border-color:color-mix(in srgb,var(--danger) 45%,var(--line));background:color-mix(in srgb,var(--danger) 8%,var(--surface))}
+.ci-li button{font-size:.75rem;padding:4px 9px;height:auto}
+.ci-actions{display:flex;gap:8px;align-items:center}
+@media (max-width:520px){.ci-grid{grid-template-columns:1fr}.ci-actions .btn{flex:1;justify-content:center}.ci-actions span{display:none}}
+}
 </style>
 </head>
 <body>
@@ -1293,7 +1323,7 @@ dialog.admin-x{width:min(1100px,96vw)}
     </section>
   </aside>
 </div>
-<div class="footer">NoLag Network • UNAPEC • V14 • NRC + Sección • Códigos de horario • Pénsum oficial • Supabase</div>
+<div class="footer">NoLag Network • UNAPEC • V15 • NRC + Sección • Códigos de horario • Pénsum oficial • Supabase</div>
 </main>
 
 <!-- V13: ELEGIR PÉNSUM -->
@@ -1301,6 +1331,18 @@ dialog.admin-x{width:min(1100px,96vw)}
   <div class="dlghead"><div><h2>¿Cuál es tu pénsum?</h2><div class="pv-sub" id="pvSub"></div></div><button class="btn iconbtn" id="pvClose" type="button" aria-label="Cerrar">✕</button></div>
   <div class="dlgbody"><div class="pv-cards" id="pvCards"></div>
     <p class="pv-note">Lo encuentras en tu <b>autoservicio / kárdex</b> de UNAPEC como “Código pensum”. Puedes cambiarlo luego desde el menú <b>Pénsum</b> o en <b>Planificar horario → Pénsum</b>.</p></div>
+</dialog>
+
+<!-- V15: DETALLES DE MATERIA -->
+<dialog id="courseInfo" class="ci-dialog">
+  <div class="ci-hero" id="ciHero"></div>
+  <div class="dlgbody" id="ciBody"></div>
+  <div class="dlgactions ci-actions">
+    <button class="btn danger" id="ciDelete" type="button">🗑️ Eliminar</button>
+    <span style="flex:1"></span>
+    <button class="btn" id="ciClose" type="button">Cerrar</button>
+    <button class="btn primary" id="ciEdit" type="button">✏️ Editar</button>
+  </div>
 </dialog>
 
 <!-- ACCOUNT LOGIN -->
@@ -1992,7 +2034,7 @@ function render(){
         if(g.type==="last")gapHtml=`<div class="gap last">🏁 Última clase del día</div>`;
         else if(g.type==="conflict")gapHtml=`<div class="gap conflict">⚠️ Choque de ${duration(Math.abs(g.minutes))} con ${esc(g.next.code)}</div>`;
         else gapHtml=`<div class="gap">⏳ Brecha después: ${duration(g.minutes)} · próxima: ${esc(g.next.code)}</div>`;
-        return `<article class="cardx ${cls}">
+        return `<article class="cardx ${cls}" data-id="${esc(x.id)}" tabindex="0" role="button" aria-label="Ver detalles de ${esc(x.code)}">
           <div class="time">🕒 ${fmt(x.start)} – ${fmt(x.end)}</div>
           <div class="course-top"><div><div class="code">${esc(x.code)}</div><div class="name">${esc(x.name)}</div></div><span class="credit-pill">${Number(x.credits)||0} cr</span></div>
           <div class="meta">
@@ -3244,7 +3286,7 @@ populateHistoryPensum();initTheme();renderPeriod();render();renderPensum();rende
       const n=Math.max(lanes.length,1); // shortcut: el ancho se divide por los carriles del día completo, no por grupo de choque
       return `<div class="wg-col" style="height:${height}px">${placed.map(({x,s,e,l})=>{
         const clash=placed.some(o=>o.x!==x&&o.s<e&&s<o.e),cls=[x.modality==="Virtual"?"virtual":"",x.possible?"possible":"",clash?"clash":""].join(" ");
-        return `<div class="wg-ev ${cls}" style="--h:${hue(x.code)};top:${(s-lo)/60*H+2}px;height:${(e-s)/60*H-4}px;left:calc(${l/n*100}% + 4px);width:calc(${100/n}% - 8px)" title="${esc(`${x.code} — ${x.name}\n${fmt(x.start)} – ${fmt(x.end)}\n${x.professor||""}`)}">
+        return `<div class="wg-ev ${cls}" data-id="${esc(x.id)}" tabindex="0" role="button" style="--h:${hue(x.code)};top:${(s-lo)/60*H+2}px;height:${(e-s)/60*H-4}px;left:calc(${l/n*100}% + 4px);width:calc(${100/n}% - 8px)" title="${esc(`${x.code} — ${x.name}\n${fmt(x.start)} – ${fmt(x.end)}\n${x.professor||""}`)}">
           <span class="t">${fmt(x.start)} – ${fmt(x.end)}</span><b>${esc(x.code)}</b><span class="n">${esc(x.name)}</span>
           <span class="p">${x.modality==="Virtual"?"💻 Virtual":"📍 "+esc(x.place||"Presencial")}</span></div>`}).join("")}</div>`}).join("");
     grid.innerHTML=`<div class="wg" style="--cols:${days.length};--hr:${H}px"><div class="wg-head"></div>${heads}<div class="wg-times" style="height:${height}px">${times}</div>${cols}</div>
@@ -3440,6 +3482,57 @@ populateHistoryPensum();initTheme();renderPeriod();render();renderPensum();rende
     if(av&&u){const n=u.full_name||u.username;av.textContent=initials(n);av.style.setProperty("--h",hue(u.username||n))}
     return baseOpen.apply(this,arguments);
   };
+})();
+</script>
+<script>
+/* V15: al tocar una materia (lista o calendario) se abre su ficha con Editar y Eliminar. Usa openCourse/deleteCourse originales. */
+(()=>{
+  const dlg=document.getElementById("courseInfo");let cur=null;
+  const hue=s=>{let h=7;for(const c of String(s))h=(h*31+c.charCodeAt(0))%360;return h};
+  const has=v=>v!==undefined&&v!==null&&String(v).trim()!=="";
+  const item=(k,v,full)=>`<div class="ci-item${full?" full":""}"><small>${k}</small><b>${v}</b></div>`;
+  function show(id){
+    const x=(Array.isArray(data)?data:[]).find(y=>String(y.id)===String(id));if(!x)return;cur=x.id;
+    const s=mins(x.start),e=mins(x.end);
+    const clashes=data.filter(o=>o.id!==x.id&&o.day===x.day&&mins(o.start)<e&&s<mins(o.end));
+    const same=data.filter(o=>o.id!==x.id&&String(o.code).toUpperCase()===String(x.code).toUpperCase()).sort((a,b)=>DAYS.indexOf(a.day)-DAYS.indexOf(b.day)||mins(a.start)-mins(b.start));
+    const pc=typeof pCourse==="function"?pCourse(x.code):null;
+    const hero=document.getElementById("ciHero");hero.style.setProperty("--h",hue(x.code));
+    hero.innerHTML=`<button class="btn iconbtn ci-x" type="button" aria-label="Cerrar">✕</button>
+      <div class="ci-code">${esc(x.code)}${pc?` · CUATRIMESTRE ${esc(pc.period)} DEL PÉNSUM`:""}</div>
+      <div class="ci-name">${esc(x.name)}</div>
+      <div class="ci-tags"><span class="ci-tag">🗓️ ${esc(x.day)} · ${fmt(x.start)} – ${fmt(x.end)}</span><span class="ci-tag">⏱️ ${duration(e-s)}</span>
+        <span class="ci-tag">${Number(x.credits)||0} créditos</span>${x.possible?'<span class="ci-tag warn">⚠️ Posible cambio</span>':""}${clashes.length?`<span class="ci-tag bad">⚠️ Choca con ${clashes.length}</span>`:""}</div>`;
+    hero.querySelector(".ci-x").addEventListener("click",()=>dlg.close());
+    let body=`<div class="ci-grid">
+      ${item("Profesor/a",has(x.professor)?esc(x.professor):"—",true)}
+      ${item("Modalidad",(x.modality==="Virtual"?"💻 ":"📍 ")+esc(x.modality||"Presencial"))}
+      ${item("Lugar",has(x.place)?esc(x.place):"—")}
+      ${item("NRC",has(x.nrc)?esc(x.nrc):"—")}
+      ${item("Sección",has(x.section)?esc(x.section):"—")}
+      ${has(x.blockLabel)?item("Etiqueta",esc(x.blockLabel),true):""}
+      ${pc&&has(pc.prereq)?item("Prerrequisitos",esc(pc.prereq),true):""}
+      ${x.labFee?item("Cargo","🧪 Incluye cargo de laboratorio",true):""}
+    </div>`;
+    if(clashes.length)body+=`<div class="ci-sec">Choques de horario</div><div class="ci-list">${clashes.map(o=>`<div class="ci-li bad"><span><b>${esc(o.code)}</b> · ${fmt(o.start)} – ${fmt(o.end)}</span><button class="btn small" data-go="${esc(o.id)}" type="button">Ver</button></div>`).join("")}</div>`;
+    if(same.length)body+=`<div class="ci-sec">Otros bloques de esta materia</div><div class="ci-list">${same.map(o=>`<div class="ci-li"><span>${esc(o.day)} · ${fmt(o.start)} – ${fmt(o.end)}${has(o.place)?` · ${esc(o.place)}`:""}</span><button class="btn small" data-go="${esc(o.id)}" type="button">Ver</button></div>`).join("")}</div>`;
+    const b=document.getElementById("ciBody");b.innerHTML=body;
+    b.querySelectorAll("[data-go]").forEach(btn=>btn.addEventListener("click",()=>show(btn.dataset.go)));
+    if(!dlg.open)dlg.showModal();
+  }
+  document.getElementById("ciClose").addEventListener("click",()=>dlg.close());
+  document.getElementById("ciEdit").addEventListener("click",()=>{const id=cur;dlg.close();openCourse(id)});
+  document.getElementById("ciDelete").addEventListener("click",()=>{
+    const id=cur;deleteCourse(id); // pide confirmación
+    if(!data.some(y=>y.id===id))dlg.close();
+  });
+  dlg.addEventListener("click",e=>{if(e.target===dlg)dlg.close()}); // clic fuera cierra
+  const open=e=>{
+    const el=e.target.closest(".cardx[data-id],.wg-ev[data-id]");if(!el)return;
+    if(e.type==="keydown"){if(e.key!=="Enter"&&e.key!==" ")return;e.preventDefault()}
+    show(el.dataset.id);
+  };
+  ["click","keydown"].forEach(t=>{document.getElementById("schedule").addEventListener(t,open);document.getElementById("weekGrid").addEventListener(t,open)});
 })();
 </script>
 </body>
