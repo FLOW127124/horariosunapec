@@ -1355,6 +1355,8 @@ dialog.sx-dialog[open]{display:flex;flex-direction:column}
 .sx-foot{display:flex;gap:8px;align-items:center}
 .sx-foot .btn{margin-left:auto}
 .sx-empty{padding:22px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:14px}
+.sx-search{width:100%;margin-bottom:12px}
+.sx-card[hidden]{display:none}
 .sx-codebtn{margin-top:6px;font-size:.78rem;padding:5px 10px;height:auto}
 @media (max-width:520px){.sx-seats{margin-left:0}.sx-foot{flex-direction:column;align-items:stretch}.sx-foot .btn{margin-left:0;justify-content:center}}
 }
@@ -1450,7 +1452,7 @@ dialog.sx-dialog[open]{display:flex;flex-direction:column}
     </section>
   </aside>
 </div>
-<div class="footer">NoLag Network • UNAPEC • V21.1 • NRC + Sección • Códigos de horario • Pénsum oficial • Supabase</div>
+<div class="footer">NoLag Network • UNAPEC • V21.2 • NRC + Sección • Códigos de horario • Pénsum oficial • Supabase</div>
 </main>
 
 <!-- V13: ELEGIR PÉNSUM -->
@@ -1479,6 +1481,7 @@ dialog.sx-dialog[open]{display:flex;flex-direction:column}
   <div class="ci-hero" id="sxHero"></div>
   <div class="dlgbody">
     <div class="sx-bar"><select class="select" id="sxTerm" aria-label="Cuatrimestre"><option>Cargando cuatrimestres…</option></select><button class="btn" id="sxReload" type="button" title="Actualizar cupos">↻ Actualizar</button></div>
+    <input class="input sx-search" id="sxSearch" type="search" autocomplete="off" placeholder="🔍 Buscar por NRC, sección, profesor, día, hora o aula" aria-label="Buscar sección">
     <div id="sxList" class="sx-list" aria-live="polite"></div>
   </div>
   <div class="dlgactions ci-actions">
@@ -3959,6 +3962,16 @@ populateHistoryPensum();initTheme();renderPeriod();render();renderPensum();rende
         <div class="sx-foot"><button class="btn ${mine?"":"primary"} small" data-i="${i}" type="button"${b.length&&!mine?"":" disabled"}>${mine?"✓ Ya en tu horario":mineNrc.size?"⇄ Cambiar a esta sección":"＋ Agregar al horario"}</button></div>
       </div>`}).join("");
     list.querySelectorAll("button[data-i]").forEach(btn=>btn.addEventListener("click",()=>add(secs[btn.dataset.i])));
+    filter();
+  }
+  // todas las palabras deben aparecer en la tarjeta, sin importar tildes ni mayúsculas
+  const norm=t=>String(t).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+  function filter(){
+    const words=norm($("#sxSearch").value).split(/\s+/).filter(Boolean),cards=[...list.querySelectorAll(".sx-card")];
+    let shown=0;
+    cards.forEach(c=>{const q=c.dataset.q||(c.dataset.q=norm(c.innerText)); /* se guarda visible: oculta, innerText pierde espacios */ const ok=words.every(w=>q.includes(w));c.hidden=!ok;shown+=ok});
+    list.querySelector(".sx-nomatch")?.remove();
+    if(cards.length&&!shown)list.insertAdjacentHTML("beforeend",`<div class="sx-empty sx-nomatch">Ninguna sección coincide con “${esc($("#sxSearch").value.trim())}”.</div>`);
   }
   function add(s){
     const had=data.some(x=>x.code===code);
@@ -3978,9 +3991,10 @@ populateHistoryPensum();initTheme();renderPeriod();render();renderPensum();rende
     $("#sxHero").innerHTML=`<button class="btn small ci-x" type="button" aria-label="Cerrar" onclick="this.closest('dialog').close()">✕</button>
       <div class="ci-code">${esc(code)}</div><div class="ci-name">${esc(p?.name||"Secciones disponibles")}</div>
       <div class="ci-tags">${p?`<span class="ci-tag">${p.credits} créditos</span>`:""}<span class="ci-tag">Registro oficial UNAPEC</span></div>`;
-    dlg.showModal();load();
+    $("#sxSearch").value="";dlg.showModal();load();
   }
   window.openSections=open;
+  $("#sxSearch").addEventListener("input",filter);
   sel.addEventListener("change",()=>{localStorage.setItem(TERM_KEY,sel.value);load()});
   $("#sxReload").addEventListener("click",load);
   $("#sxClose").addEventListener("click",()=>dlg.close());
