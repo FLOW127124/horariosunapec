@@ -419,7 +419,7 @@ body.auth-locked .actions .requires-user{display:none!important}
   .actions > .btn:not(#themeBtn):not(#logoutBtn):not(#usersBtn),
   .actions > .print-choice{display:none!important}
   .actions #themeBtn{display:none!important}
-  .actions #usersBtn{display:none!important}
+  .actions #usersBtn,#viewAsBtn{display:none!important}
   .actions #logoutBtn{padding:8px 10px!important;font-size:.78rem!important;flex:0 0 auto!important}
   .account-chip,.sync-chip{
     width:auto!important;max-width:150px;padding:6px 8px!important;font-size:.68rem!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap
@@ -648,7 +648,7 @@ body{
 .brand{flex:0 0 auto}
 /* Accesos de la barra solo con icono + tooltip (los mismos están en la portada con texto) */
 .actions .lbl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-#coursesBtn,#historyBtn,#settingsBtn,#shareBtn,#usersBtn{width:38px;height:38px;padding:0;justify-content:center;font-size:1.05rem}
+#coursesBtn,#historyBtn,#settingsBtn,#shareBtn,#usersBtn,#viewAsBtn{width:38px;height:38px;padding:0;justify-content:center;font-size:1.05rem}
 
 /* Botones */
 .btn{border-radius:11px;padding:8px 13px;font-weight:600;font-size:.88rem;border-color:var(--line);
@@ -661,8 +661,8 @@ html[data-theme="dark"] .btn.primary{background:var(--navy2)}
 .btn.danger{background:transparent;color:var(--danger);border-color:color-mix(in srgb,var(--danger) 30%,var(--line))}
 .btn.danger:hover{background:var(--dangersoft)}
 .iconbtn{width:38px;height:38px}
-#coursesBtn,#historyBtn,#settingsBtn,#shareBtn,#usersBtn{background:transparent;border-color:transparent;box-shadow:none;color:var(--muted)}
-#coursesBtn:hover,#historyBtn:hover,#settingsBtn:hover,#shareBtn:hover,#usersBtn:hover{background:var(--soft);color:var(--text)}
+#coursesBtn,#historyBtn,#settingsBtn,#shareBtn,#usersBtn,#viewAsBtn{background:transparent;border-color:transparent;box-shadow:none;color:var(--muted)}
+#coursesBtn:hover,#historyBtn:hover,#settingsBtn:hover,#shareBtn:hover,#usersBtn:hover,#viewAsBtn:hover{background:var(--soft);color:var(--text)}
 .account-chip,.sync-chip{font-weight:600;padding:6px 11px;background:var(--soft)}
 .print-choice{border-radius:11px;padding:3px 6px 3px 10px}
 .print-choice label{font-weight:600}
@@ -885,10 +885,10 @@ html[data-theme="dark"] .wg-ev{background:hsl(var(--h) 40% 17%);color:hsl(var(--
   .actions:before{content:"MENÚ";font-size:.68rem;letter-spacing:.16em;font-weight:700;color:var(--muted);padding:0 12px 8px}
   .actions .lbl{position:static;width:auto;height:auto;overflow:visible;clip:auto}
   .actions .btn{justify-content:flex-start;gap:12px;padding:10px 12px;border-radius:12px;font-size:.92rem;width:auto;height:auto}
-  #coursesBtn,#historyBtn,#settingsBtn,#shareBtn,#usersBtn{width:auto;height:auto;font-size:.92rem;color:var(--text);padding:10px 12px;justify-content:flex-start}
-  #coursesBtn:hover,#historyBtn:hover,#settingsBtn:hover,#shareBtn:hover,#usersBtn:hover{background:color-mix(in srgb,var(--navy) 10%,transparent);color:var(--navy)}
-  html[data-theme="dark"] #coursesBtn:hover,html[data-theme="dark"] #historyBtn:hover,html[data-theme="dark"] #settingsBtn:hover,html[data-theme="dark"] #shareBtn:hover,html[data-theme="dark"] #usersBtn:hover{color:var(--info)}
-  #settingsBtn{order:1}#coursesBtn{order:2}#historyBtn{order:3}#shareBtn{order:4}#usersBtn{order:5}
+  #coursesBtn,#historyBtn,#settingsBtn,#shareBtn,#usersBtn,#viewAsBtn{width:auto;height:auto;font-size:.92rem;color:var(--text);padding:10px 12px;justify-content:flex-start}
+  #coursesBtn:hover,#historyBtn:hover,#settingsBtn:hover,#shareBtn:hover,#usersBtn:hover,#viewAsBtn:hover{background:color-mix(in srgb,var(--navy) 10%,transparent);color:var(--navy)}
+  html[data-theme="dark"] #coursesBtn:hover,html[data-theme="dark"] #historyBtn:hover,html[data-theme="dark"] #settingsBtn:hover,html[data-theme="dark"] #shareBtn:hover,html[data-theme="dark"] #usersBtn:hover,html[data-theme="dark"] #viewAsBtn:hover{color:var(--info)}
+  #settingsBtn{order:1}#coursesBtn{order:2}#historyBtn{order:3}#shareBtn{order:4}#usersBtn,#viewAsBtn{order:5}
   .print-choice{order:10;margin-top:14px;justify-content:space-between}
   #printBtn{order:11;justify-content:center}
   #syncBadge{order:20;margin-top:auto}
@@ -987,14 +987,14 @@ html[data-theme="dark"] .hero:before{color:var(--muted)}
   .nav-label{display:block;font-family:var(--mono);font-size:.62rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);padding:14px 12px 6px;opacity:.8}
   .nav-label.l1{order:0}.nav-label.l2{order:9}.nav-label.l3{order:19;margin-top:auto}
   #syncBadge{margin-top:0}
-  #coursesBtn,#historyBtn,#settingsBtn,#shareBtn,#usersBtn{position:relative;gap:12px;padding:7px 10px;font-weight:600;color:var(--text);border:1px solid transparent}
+  #coursesBtn,#historyBtn,#settingsBtn,#shareBtn,#usersBtn,#viewAsBtn{position:relative;gap:12px;padding:7px 10px;font-weight:600;color:var(--text);border:1px solid transparent}
   .actions .ico{width:32px;height:32px;border-radius:9px;background:var(--soft);border:1px solid var(--line);font-size:15px;transition:background-color .2s,border-color .2s,transform .2s}
-  #coursesBtn:before,#historyBtn:before,#settingsBtn:before,#shareBtn:before,#usersBtn:before{content:"";position:absolute;left:-14px;top:9px;bottom:9px;width:3px;border-radius:0 3px 3px 0;
+  #coursesBtn:before,#historyBtn:before,#settingsBtn:before,#shareBtn:before,#usersBtn:before,#viewAsBtn:before{content:"";position:absolute;left:-14px;top:9px;bottom:9px;width:3px;border-radius:0 3px 3px 0;
     background:#ff263d;box-shadow:0 0 12px #ff263d;opacity:0;transform:scaleY(.3);transition:opacity .2s,transform .25s}
-  #coursesBtn:hover,#historyBtn:hover,#settingsBtn:hover,#shareBtn:hover,#usersBtn:hover,
-  html[data-theme="dark"] #coursesBtn:hover,html[data-theme="dark"] #historyBtn:hover,html[data-theme="dark"] #settingsBtn:hover,html[data-theme="dark"] #shareBtn:hover,html[data-theme="dark"] #usersBtn:hover{
+  #coursesBtn:hover,#historyBtn:hover,#settingsBtn:hover,#shareBtn:hover,#usersBtn:hover,#viewAsBtn:hover,
+  html[data-theme="dark"] #coursesBtn:hover,html[data-theme="dark"] #historyBtn:hover,html[data-theme="dark"] #settingsBtn:hover,html[data-theme="dark"] #shareBtn:hover,html[data-theme="dark"] #usersBtn:hover,html[data-theme="dark"] #viewAsBtn:hover{
     background:linear-gradient(90deg,rgba(255,38,61,.12),transparent);border-color:rgba(255,38,61,.18);color:var(--text)}
-  #coursesBtn:hover:before,#historyBtn:hover:before,#settingsBtn:hover:before,#shareBtn:hover:before,#usersBtn:hover:before{opacity:1;transform:none}
+  #coursesBtn:hover:before,#historyBtn:hover:before,#settingsBtn:hover:before,#shareBtn:hover:before,#usersBtn:hover:before,#viewAsBtn:hover:before{opacity:1;transform:none}
   .actions .btn:hover .ico{background:rgba(255,38,61,.16);border-color:rgba(255,38,61,.4);transform:scale(1.06)}
   .print-choice{margin-top:0;background:var(--soft)}
   #printBtn{margin-top:4px}
@@ -1360,6 +1360,29 @@ dialog.sx-dialog[open]{display:flex;flex-direction:column}
 .sx-codebtn{margin-top:6px;font-size:.78rem;padding:5px 10px;height:auto}
 @media (max-width:520px){.sx-seats{margin-left:0}.sx-foot{flex-direction:column;align-items:stretch}.sx-foot .btn{margin-left:0;justify-content:center}}
 }
+
+/* ===== V22: ver la cuenta de otro estudiante como si fuera la tuya ===== */
+@media screen{
+#viewAsBar{position:sticky;top:8px;z-index:40;display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px;padding:10px 14px;border-radius:14px;
+  border:1px solid rgba(255,190,40,.55);background:linear-gradient(135deg,rgba(255,190,40,.16),rgba(255,38,61,.12));backdrop-filter:blur(10px);box-shadow:0 8px 30px rgba(0,0,0,.25)}
+#viewAsBar[hidden]{display:none}
+#viewAsBar .ax-avatar{width:36px;height:36px;border-radius:10px;font-size:.8rem}
+.va-txt{min-width:0;flex:1;line-height:1.25}
+.va-txt b{font-size:.98rem}
+.va-txt small{display:block;color:var(--muted);font-size:.76rem}
+.va-state{font-size:.74rem;font-weight:700;padding:4px 9px;border-radius:999px;border:1px solid var(--line);white-space:nowrap}
+.va-state.bad{color:var(--danger);border-color:color-mix(in srgb,var(--danger) 45%,var(--line))}
+dialog.va-dialog{width:min(560px,calc(100% - 24px))}
+dialog.va-dialog[open]{display:flex;flex-direction:column}
+.va-dialog>.dlgbody{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+.va-list{display:grid;gap:8px;margin-top:10px}
+.va-list .ax-row{cursor:pointer;grid-template-columns:auto 1fr auto}
+.va-list .ax-row:hover,.va-list .ax-row:focus-visible{border-color:rgba(255,38,61,.55);outline:none}
+.va-list .ax-row.cur{border-color:rgba(255,190,40,.7)}
+.va-go{font-size:.78rem;color:var(--muted);white-space:nowrap}
+body.viewing-as .fx-cursor{opacity:.55}
+@media (max-width:520px){#viewAsBar{top:4px;gap:8px}.va-txt{flex:1 1 calc(100% - 48px)}.va-state{order:3;flex:1 0 100%;text-align:center}#viewAsBar .btn{flex:1;justify-content:center}}
+}
 </style>
 </head>
 <body>
@@ -1371,6 +1394,7 @@ dialog.sx-dialog[open]{display:flex;flex-direction:column}
       <span class="nav-label l1">Principal</span><span class="nav-label l2">Exportar</span><span class="nav-label l3">Cuenta</span><span class="nav-label l4">Pénsum</span>
       <span class="sync-chip requires-user" id="syncBadge">☁️ Conectando…</span>
       <span class="account-chip requires-user" id="userChip">👤 Usuario</span>
+      <button class="btn owner-only hidden requires-user" id="viewAsBtn" type="button" title="Ver la cuenta de un estudiante" aria-label="Ver la cuenta de un estudiante"><span class="ico">👁️</span><span class="lbl">Ver como estudiante</span></button>
       <button class="btn owner-only hidden requires-user" id="usersBtn" type="button" title="Usuarios" aria-label="Usuarios"><span class="ico">👥</span><span class="lbl">Usuarios</span></button>
             <button class="btn requires-user" id="coursesBtn" type="button" title="Materias cursadas" aria-label="Materias cursadas"><span class="ico">📚</span><span class="lbl">Materias cursadas</span></button>
       <button class="btn requires-user" id="historyBtn" type="button" title="Expediente" aria-label="Expediente"><span class="ico">🔒</span><span class="lbl">Expediente</span></button>
@@ -1390,6 +1414,7 @@ dialog.sx-dialog[open]{display:flex;flex-direction:column}
 </header>
 
 <main class="app">
+  <div id="viewAsBar" role="status" hidden></div>
 <section class="hero">
   <div class="crest">🎓</div>
   <h1><span id="helloTitle" class="hello-screen">Hola 👋</span><span class="hello-print">Horario — Próximo Cuatrimestre</span></h1>
@@ -1452,7 +1477,7 @@ dialog.sx-dialog[open]{display:flex;flex-direction:column}
     </section>
   </aside>
 </div>
-<div class="footer">NoLag Network • UNAPEC • V21.2 • NRC + Sección • Códigos de horario • Pénsum oficial • Supabase</div>
+<div class="footer">NoLag Network • UNAPEC • V22 • NRC + Sección • Códigos de horario • Pénsum oficial • Supabase</div>
 </main>
 
 <!-- V13: ELEGIR PÉNSUM -->
@@ -1489,6 +1514,14 @@ dialog.sx-dialog[open]{display:flex;flex-direction:column}
     <span style="flex:1"></span>
     <button class="btn" id="sxManual" type="button">✏️ Agregar manual</button>
     <button class="btn primary" id="sxClose" type="button">Cerrar</button>
+  </div>
+</dialog>
+
+<dialog id="viewAsDialog" class="va-dialog">
+  <div class="dlghead"><div><h2>👁️ Ver como estudiante</h2><p class="sx-note" style="margin:2px 0 0">Abre el planificador con la cuenta del estudiante. Lo que cambies se guarda en su cuenta.</p></div><button class="btn iconbtn" type="button" onclick="this.closest('dialog').close()" aria-label="Cerrar">✕</button></div>
+  <div class="dlgbody">
+    <input class="input" id="vaSearch" type="search" autocomplete="off" placeholder="🔍 Buscar por nombre, usuario, matrícula o carrera" aria-label="Buscar estudiante">
+    <div class="va-list" id="vaList"></div>
   </div>
 </dialog>
 
@@ -2012,6 +2045,7 @@ dialog.sx-dialog[open]{display:flex;flex-direction:column}
   <button id="mobileCoursesBtn" type="button"><span>📚</span><small>Cursadas</small></button>
   <button id="mobileHistoryBtn" type="button"><span>📈</span><small>Expediente</small></button>
   <button class="owner-only hidden" id="mobileUsersBtn" type="button"><span>👥</span><small>Usuarios</small></button>
+  <button class="owner-only hidden" id="mobileViewAsBtn" type="button"><span>👁️</span><small>Ver como</small></button>
   <button id="mobileThemeBtn" type="button"><span>◐</span><small>Tema</small></button>
 </nav>
 <script>
@@ -2657,6 +2691,7 @@ function renderUserBar(){
   chip.textContent=`👤 ${currentUser.displayName} · ${currentUser.role==="owner"?"Propietario":"Usuario"}`;
   btn.classList.toggle("hidden",!isOwner());
   const mobileUsers=$("#mobileUsersBtn"); if(mobileUsers)mobileUsers.classList.toggle("hidden",!isOwner());
+  $("#viewAsBtn")?.classList.toggle("hidden",!isOwner());$("#mobileViewAsBtn")?.classList.toggle("hidden",!isOwner());
   setSyncBadge(navigator.onLine?"☁️ Listo":"☁️ Offline",navigator.onLine?"synced":"error")
 }
 async function apiFetch(path,opts={}){
@@ -3624,6 +3659,7 @@ populateHistoryPensum();initTheme();renderPeriod();render();renderPensum();rende
         <div class="ax-meta"><span>@${esc(u.username)}</span><span>🎓 ${esc(u.matricula||"—")}</span><span>✉️ ${esc(u.email||"—")}</span>${since?`<span>📅 ${esc(since)}</span>`:""}</div>
       </div>
       <div class="ax-acts">
+        ${u.role==="owner"?"":`<button class="btn ax-ic user-as" data-id="${u.user_id}" type="button" title="Ver como su cuenta" aria-label="Ver como su cuenta">👁️</button>`}
         <button class="btn primary user-view" data-id="${u.user_id}" type="button">Abrir ficha →</button>
         ${u.role==="owner"?"":`<button class="btn ax-ic user-toggle" data-id="${u.user_id}" data-on="${off?0:1}" type="button" title="${off?"Reactivar cuenta":"Desactivar cuenta"}" aria-label="${off?"Reactivar cuenta":"Desactivar cuenta"}">${off?"▶️":"⏸️"}</button>`}
         <button class="btn ax-ic user-pass" data-id="${u.user_id}" data-name="${esc(u.username)}" type="button" title="Cambiar contraseña" aria-label="Cambiar contraseña">🔑</button>
@@ -3638,6 +3674,7 @@ populateHistoryPensum();initTheme();renderPeriod();render();renderPensum();rende
     $("#usersCount").textContent=rows.length===ALL.length?`${ALL.length} estudiante${ALL.length===1?"":"s"}`:`${rows.length} de ${ALL.length} estudiantes`;
     $("#usersList").innerHTML=rows.map(row).join("")||`<div class="ax-empty">${ALL.length?"Ningún estudiante coincide con la búsqueda.":"Todavía no hay estudiantes registrados."}</div>`;
     $$("#usersList .user-view").forEach(b=>b.addEventListener("click",()=>openManagedUser(b.dataset.id)));
+    $$("#usersList .user-as").forEach(b=>b.addEventListener("click",()=>{$("#usersDialog").close();window.viewAs(b.dataset.id)}));
     $$("#usersList .user-pass").forEach(b=>b.addEventListener("click",()=>resetManagedPassword(b.dataset.id,b.dataset.name)));
     $$("#usersList .user-delete").forEach(b=>b.addEventListener("click",()=>deleteManagedUser(b.dataset.id,b.dataset.name)));
     $$("#usersList .user-toggle").forEach(b=>b.addEventListener("click",()=>toggleManagedUser(b.dataset.id,b.dataset.on==="1")));
@@ -4011,6 +4048,127 @@ populateHistoryPensum();initTheme();renderPeriod();render();renderPensum();rende
   b.type="button";b.className="btn small sx-codebtn";b.textContent="🔎 Ver secciones oficiales";
   b.addEventListener("click",()=>{const c=$("#fCode").value.trim();if(!/^[A-Za-z]{2,5}\s*\d{2,4}[A-Za-z]?$/.test(c)){alert("Escribe primero un código válido, por ejemplo ISO100.");return}$("#courseDialog").close();open(c)});
   $("#fCode").insertAdjacentElement("afterend",b);
+})();
+</script>
+
+<script>
+/* ===== V22: ver la cuenta de otro estudiante como si fuera la tuya (solo propietario) =====
+   Mientras se ve otra cuenta, nada se escribe en la tuya: se apaga tu sincronización y tu caché local,
+   y cada cambio se guarda en la cuenta del estudiante con admin_user_save. */
+(()=>{
+  const bar=$("#viewAsBar"),dlg=$("#viewAsDialog"),listEl=$("#vaList");
+  const hue=t=>{let h=0;for(const c of String(t))h=(h*31+c.charCodeAt(0))%360;return h};
+  const initials=n=>String(n||"?").split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join("").toUpperCase()||"?";
+  const norm=t=>String(t||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
+  let people=null,view=null,own=null,timer=null,pending=null,dirty=false;
+
+  const GUARDED=["save","queueCloudSync","saveUserCache","markLocalChange","cloudSyncNow","sharedSave"];
+  const KEYS=()=>[STORE,COST_STORE,PERIOD_STORE,localChangeKey(),userCacheKey()].filter(Boolean);
+
+  function status(t,bad){const el=$("#vaState");if(el){el.textContent=t;el.classList.toggle("bad",!!bad)}}
+  function remoteSave(){
+    if(!view)return;
+    dirty=true;clearTimeout(timer);status("Guardando…");
+    timer=setTimeout(()=>{pending=flush()},900);
+  }
+  async function flush(){
+    clearTimeout(timer);if(!view||!dirty)return;
+    const v=view;dirty=false;
+    try{
+      await profileApi({action:"admin_user_save",user_id:v.id,schedule:data,cost_config:costConfig,academic_period:academicPeriod,
+        preferences:v.prefs,history:historyData,archives:scheduleArchives});
+      if(view===v)status("✓ Guardado en su cuenta");
+    }catch(e){if(view===v){dirty=true;status("⚠️ No se guardó: "+(e.message||e),true)}throw e}
+  }
+  function paintBar(){
+    const p=view.profile,name=p.full_name||p.username;
+    bar.innerHTML=`<span class="ax-avatar" style="--h:${hue(p.username||name)}">${esc(initials(name))}</span>
+      <div class="va-txt"><b>👁️ Viendo la cuenta de ${esc(name)}</b><small>@${esc(p.username)} · ${esc(p.career_name||p.career_code||"—")}${p.matricula?` · ${esc(p.matricula)}`:""} · los cambios se guardan en su cuenta</small></div>
+      <span class="va-state" id="vaState">✓ Al día</span>
+      <button class="btn small" type="button" id="vaSwitch">⇄ Cambiar</button>
+      <button class="btn primary small" type="button" id="vaExit">✕ Volver a mi cuenta</button>`;
+    bar.hidden=false;
+    $("#vaSwitch").addEventListener("click",openPicker);
+    $("#vaExit").addEventListener("click",exit);
+    const h=$("#helloTitle");if(h)h.textContent=`Horario de ${String(name).split(/\s+/)[0]}`;
+  }
+  function renderAll(){render();renderHistory();renderPeriod();loadCostInputs();loadAcademicPeriodInputs()}
+
+  async function viewAs(id){
+    if(currentUser?.role!=="owner")return;
+    if(view?.id===id){dlg.close();return}
+    if(view){await (pending||Promise.resolve()).catch(()=>{});await flush().catch(()=>{});status("Cargando…")}
+    let body;
+    try{body=await profileApi({action:"admin_user_get",user_id:id})}catch(e){alert(e.message||"No se pudo abrir la cuenta.");return}
+    if(!own){
+      // tu estado y tu caché quedan guardados tal cual para devolverlos al salir
+      own={data,costConfig,academicPeriod,historyData,scheduleArchives,career:userProfile?.career_code||"ISO",
+        fns:Object.fromEntries(GUARDED.map(k=>[k,window[k]])),raw:Object.fromEntries(KEYS().map(k=>[k,localStorage.getItem(k)]))};
+      stopSyncLoop();clearTimeout(syncTimer);
+      window.save=remoteSave;window.queueCloudSync=remoteSave;
+      window.saveUserCache=()=>{};window.markLocalChange=()=>{};
+      window.cloudSyncNow=async()=>{};window.sharedSave=async()=>{};
+      document.body.classList.add("viewing-as");
+    }
+    const st=body.state||{};dirty=false;
+    view={id,profile:body.profile||{username:"?"},prefs:st.preferences||{}};
+    data=(Array.isArray(st.schedule)?st.schedule:[]).map(migrateItem);
+    costConfig={...loadCost(),...(st.cost_config||{})};
+    academicPeriod={label:"",start:"",end:"",...(st.academic_period||{})};
+    historyData=Array.isArray(st.history)?st.history:[];
+    scheduleArchives=Array.isArray(st.archives)?st.archives:[];
+    dlg.close();paintBar();
+    try{await loadPensumForCareer(view.profile.career_code||"ISO")}catch{}
+    renderAll();scrollTo({top:0,behavior:"smooth"});
+  }
+  function restore(){
+    // vuelve todo a tu cuenta, sin marcar cambios en ella
+    for(const[k,f]of Object.entries(own.fns))window[k]=f;
+    for(const[k,v]of Object.entries(own.raw))v===null?localStorage.removeItem(k):localStorage.setItem(k,v);
+    ({data,costConfig,academicPeriod,historyData,scheduleArchives}=own);
+    const career=own.career;own=null;view=null;
+    bar.hidden=true;bar.innerHTML="";document.body.classList.remove("viewing-as");
+    return career;
+  }
+  async function exit(){
+    if(!view)return;
+    try{await (pending||Promise.resolve());await flush()}
+    catch{if(!confirm("No se pudo guardar el último cambio en su cuenta. ¿Salir de todas formas?"))return}
+    const career=restore();
+    try{await loadPensumForCareer(career)}catch{}
+    renderAll();renderUserBar();startSyncLoop();cloudSyncNow(true);
+  }
+  // al cerrar sesión, primero se devuelve tu estado (sin esperar a la red)
+  $("#logoutBtn").addEventListener("click",()=>{if(view){clearTimeout(timer);restore()}},true);
+
+  async function openPicker(){
+    if(currentUser?.role!=="owner")return;
+    $("#vaSearch").value="";dlg.showModal();
+    if(!people){
+      listEl.innerHTML='<div class="ax-empty">Cargando estudiantes…</div>';
+      try{people=(await profileApi({action:"admin_profiles"})).profiles||[]}
+      catch(e){listEl.innerHTML=`<div class="ax-empty">No se pudo cargar la lista (${esc(e.message||e)}).</div>`;return}
+    }
+    paintList();$("#vaSearch").focus();
+  }
+  function paintList(){
+    const q=norm($("#vaSearch").value.trim());
+    const rows=people.filter(u=>u.role!=="owner"&&(!q||norm([u.full_name,u.username,u.matricula,u.career_name,u.career_code].join(" ")).includes(q)))
+      .sort((a,b)=>String(a.full_name||a.username).localeCompare(String(b.full_name||b.username),"es"));
+    const mine=view?`<div class="ax-row" tabindex="0" data-me="1"><span class="ax-avatar" style="--h:350">🏠</span><div><div class="ax-name">Mi cuenta</div><div class="ax-meta"><span>Volver a tu propio horario</span></div></div><span class="va-go">Volver →</span></div>`:"";
+    listEl.innerHTML=mine+(rows.map(u=>{const name=u.full_name||u.username;return `<div class="ax-row${view?.id===u.user_id?" cur":""}${u.active===false?" off":""}" tabindex="0" data-id="${esc(u.user_id)}">
+      <span class="ax-avatar" style="--h:${hue(u.username||name)}">${esc(initials(name))}</span>
+      <div style="min-width:0"><div class="ax-name">${esc(name)} <span class="ax-chip">${esc(u.career_code||"—")}</span>${u.active===false?'<span class="ax-chip off">Desactivado</span>':""}</div>
+      <div class="ax-meta"><span>@${esc(u.username)}</span><span>🎓 ${esc(u.matricula||"—")}</span></div></div>
+      <span class="va-go">${view?.id===u.user_id?"Viendo":"Ver →"}</span></div>`}).join("")||'<div class="ax-empty">Ningún estudiante coincide.</div>');
+    listEl.querySelectorAll(".ax-row").forEach(r=>{
+      const go=()=>r.dataset.me?(dlg.close(),exit()):viewAs(r.dataset.id);
+      r.addEventListener("click",go);r.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go()}});
+    });
+  }
+  $("#vaSearch").addEventListener("input",()=>people&&paintList());
+  $("#viewAsBtn").addEventListener("click",openPicker);$("#mobileViewAsBtn")?.addEventListener("click",openPicker);
+  window.viewAs=viewAs;window.exitViewAs=exit;
 })();
 </script>
 </body>
