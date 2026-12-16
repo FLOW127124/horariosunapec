@@ -1383,6 +1383,27 @@ dialog.va-dialog[open]{display:flex;flex-direction:column}
 body.viewing-as .fx-cursor{opacity:.55}
 @media (max-width:520px){#viewAsBar{top:4px;gap:8px}.va-txt{flex:1 1 calc(100% - 48px)}.va-state{order:3;flex:1 0 100%;text-align:center}#viewAsBar .btn{flex:1;justify-content:center}}
 }
+
+/* ===== V23: copiar NRC ===== */
+.nrc-copy{display:inline-flex;align-items:center;gap:4px;margin-left:4px;padding:2px 7px;font:inherit;font-size:.78rem;line-height:1.4;cursor:pointer;
+  border-radius:8px;border:1px solid var(--line);background:var(--soft);color:var(--text);vertical-align:middle;transition:background .15s,border-color .15s}
+.nrc-copy:hover{border-color:rgba(255,38,61,.55)}
+.nrc-copy:focus-visible{outline:2px solid #ff263d;outline-offset:2px}
+.nrc-copy.wide{padding:3px 9px;font-weight:600}
+.nrc-copy.ok{border-color:#10a36b;color:#10a36b;background:color-mix(in srgb,#10a36b 12%,transparent)}
+.nrc-copy.bad{border-color:var(--danger);color:var(--danger)}
+.nrc-pop{position:fixed;inset:auto;margin:0;width:min(380px,calc(100vw - 24px));max-height:min(70vh,520px);overflow:auto;overscroll-behavior:contain;
+  padding:0;border-radius:16px;border:1px solid var(--line);background:var(--surface);color:var(--text);box-shadow:0 18px 50px rgba(0,0,0,.35)}
+.nrc-head{position:sticky;top:0;display:flex;align-items:center;gap:8px;padding:12px 14px;background:var(--surface);border-bottom:1px solid var(--line);z-index:1}
+.nrc-head b{flex:1;font-size:.95rem}
+.nrc-rows{display:grid;gap:6px;padding:10px 12px 12px}
+.nrc-row{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:var(--soft)}
+.nrc-row small{display:block;color:var(--muted);font-size:.74rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nrc-row .c{min-width:0;font-weight:650;font-size:.86rem}
+.nrc-num{font-family:var(--mono);font-size:1.05rem;font-weight:800;letter-spacing:.04em}
+.nrc-note{padding:0 14px 12px;font-size:.76rem;color:var(--muted)}
+.nrc-empty{padding:18px 14px;text-align:center;color:var(--muted);font-size:.86rem}
+@media print{.nrc-copy,.nrc-open,.nrc-pop{display:none!important}}
 </style>
 </head>
 <body>
@@ -1457,6 +1478,7 @@ body.viewing-as .fx-cursor{opacity:.55}
 <div class="dashboard">
   <div class="schedcol" data-view="week">
     <div class="viewbar"><h2>Tu semana</h2><span class="vb-sp"></span><div class="clockseg" role="group" aria-label="Formato de hora"><button type="button" data-clock="12" title="Hora normal (1:00 PM)">12h</button><button type="button" data-clock="24" title="Hora militar (13:00)">24h</button><button type="button" data-clock="both" title="Ambas (1:00 PM (13:00))">Ambas</button></div>
+      <button class="btn small nrc-open" id="nrcListBtn" type="button" popovertarget="nrcPop" aria-haspopup="true" title="Ver y copiar los NRC">📋 NRC</button>
       <div class="seg" role="group" aria-label="Vista del horario"><button type="button" data-view="week" aria-pressed="true">🗓️ Semana</button><button type="button" data-view="list" aria-pressed="false">☰ Lista</button></div>
     </div>
     <section id="weekGrid" aria-label="Calendario semanal"></section>
@@ -1477,7 +1499,7 @@ body.viewing-as .fx-cursor{opacity:.55}
     </section>
   </aside>
 </div>
-<div class="footer">NoLag Network • UNAPEC • V22 • NRC + Sección • Códigos de horario • Pénsum oficial • Supabase</div>
+<div class="footer">NoLag Network • UNAPEC • V23 • NRC + Sección • Códigos de horario • Pénsum oficial • Supabase</div>
 </main>
 
 <!-- V13: ELEGIR PÉNSUM -->
@@ -1524,6 +1546,8 @@ body.viewing-as .fx-cursor{opacity:.55}
     <div class="va-list" id="vaList"></div>
   </div>
 </dialog>
+
+<div id="nrcPop" popover="auto" class="nrc-pop" role="dialog" aria-label="NRC de tus materias"></div>
 
 <!-- ACCOUNT LOGIN -->
 <dialog id="accountDialog" class="auth-dialog">
@@ -2220,7 +2244,7 @@ function render(){
           <div class="course-top"><div><div class="code">${esc(x.code)}</div><div class="name">${esc(x.name)}</div></div><span class="credit-pill">${Number(x.credits)||0} cr</span></div>
           <div class="meta">
             <div>👤 <b>Profesor/a:</b> ${esc(x.professor)}</div>
-            ${(x.nrc!==undefined&&x.nrc!=="")|| (x.section!==undefined&&x.section!=="") ? `<div>🧾 <b>NRC / Sección:</b> ${x.nrc!==undefined&&x.nrc!==""?esc(x.nrc):"—"} / ${x.section!==undefined&&x.section!==""?esc(x.section):"—"}</div>` : ""}
+            ${(x.nrc!==undefined&&x.nrc!=="")|| (x.section!==undefined&&x.section!=="") ? `<div>🧾 <b>NRC / Sección:</b> ${x.nrc!==undefined&&x.nrc!==""?esc(x.nrc)+` <button class="nrc-copy" data-nrc="${esc(x.nrc)}" type="button" title="Copiar NRC" aria-label="Copiar NRC ${esc(x.nrc)}">📋</button>`:"—"} / ${x.section!==undefined&&x.section!==""?esc(x.section):"—"}</div>` : ""}
             <div>${x.modality==="Virtual"?"💻":"📍"} <b>Modalidad:</b> ${esc(x.modality)}</div>
             ${x.place?`<div>🏫 <b>Lugar:</b> ${esc(x.place)}</div>`:""}
             ${x.blockLabel?`<div>🏷️ ${esc(x.blockLabel)}</div>`:""}
@@ -3715,7 +3739,7 @@ populateHistoryPensum();initTheme();renderPeriod();render();renderPensum();rende
       ${item("Profesor/a",has(x.professor)?esc(x.professor):"—",true)}
       ${item("Modalidad",(x.modality==="Virtual"?"💻 ":"📍 ")+esc(x.modality||"Presencial"))}
       ${item("Lugar",has(x.place)?esc(x.place):"—")}
-      ${item("NRC",has(x.nrc)?esc(x.nrc):"—")}
+      ${item("NRC",has(x.nrc)?`${esc(x.nrc)} <button class="nrc-copy wide" data-nrc="${esc(x.nrc)}" type="button" aria-label="Copiar NRC ${esc(x.nrc)}">📋 Copiar</button>`:"—")}
       ${item("Sección",has(x.section)?esc(x.section):"—")}
       ${has(x.blockLabel)?item("Etiqueta",esc(x.blockLabel),true):""}
       ${pc&&has(pc.prereq)?item("Prerrequisitos",esc(pc.prereq),true):""}
@@ -4169,6 +4193,70 @@ populateHistoryPensum();initTheme();renderPeriod();render();renderPensum();rende
   $("#vaSearch").addEventListener("input",()=>people&&paintList());
   $("#viewAsBtn").addEventListener("click",openPicker);$("#mobileViewAsBtn")?.addEventListener("click",openPicker);
   window.viewAs=viewAs;window.exitViewAs=exit;
+})();
+</script>
+
+<script>
+/* ===== V23: copiar NRC (uno por uno o todos) ===== */
+(()=>{
+  const pop=$("#nrcPop"),btn=$("#nrcListBtn");
+  async function copyText(t){
+    try{await navigator.clipboard.writeText(t);return true}
+    catch{ // respaldo para navegadores sin permiso de portapapeles
+      const ta=document.createElement("textarea");ta.value=t;ta.style.cssText="position:fixed;top:0;left:0;opacity:0";
+      (document.querySelector("dialog[open]")||document.body).appendChild(ta);ta.select();
+      let ok=false;try{ok=document.execCommand("copy")}catch{}
+      ta.remove();return ok
+    }
+  }
+  function flash(b,ok){
+    if(!b.dataset.label)b.dataset.label=b.innerHTML;
+    b.innerHTML=ok?(b.classList.contains("wide")?"✓ Copiado":"✓"):"⚠️";
+    b.classList.toggle("ok",ok);b.classList.toggle("bad",!ok);
+    b.title=ok?"¡Copiado!":"No se pudo copiar";
+    clearTimeout(b._t);b._t=setTimeout(()=>{b.innerHTML=b.dataset.label;b.classList.remove("ok","bad");b.title="Copiar NRC"},1400);
+  }
+  // en captura: copiar no debe abrir los detalles de la tarjeta
+  document.addEventListener("click",async e=>{
+    const b=e.target.closest(".nrc-copy");if(!b)return;
+    e.stopPropagation();e.preventDefault();
+    flash(b,await copyText(b.dataset.nrc));
+  },true);
+  document.addEventListener("keydown",e=>{if(e.target.closest?.(".nrc-copy")&&(e.key==="Enter"||e.key===" "))e.stopPropagation()},true);
+
+  function rows(){
+    // una fila por materia + NRC (los bloques repetidos de la misma sección se cuentan una vez)
+    const seen=new Map();
+    for(const x of [...data].sort((a,b)=>String(a.code).localeCompare(String(b.code))||DAYS.indexOf(a.day)-DAYS.indexOf(b.day))){
+      const nrc=String(x.nrc??"").trim(),k=x.code+"|"+nrc;
+      if(!seen.has(k))seen.set(k,{code:x.code,name:x.name,nrc,section:String(x.section??"").trim(),days:new Set()});
+      seen.get(k).days.add(x.day.slice(0,3));
+    }
+    return [...seen.values()];
+  }
+  function paint(){
+    const all=rows(),withNrc=all.filter(r=>r.nrc),missing=all.filter(r=>!r.nrc);
+    pop.innerHTML=`<div class="nrc-head"><b>📋 NRC de tus materias</b>
+        ${withNrc.length>1?`<button class="nrc-copy wide" data-nrc="${esc(withNrc.map(r=>r.nrc).join("\n"))}" type="button" title="Copia todos, uno por línea">📋 Copiar todos</button>`:""}
+        <button class="btn iconbtn small" type="button" popovertarget="nrcPop" popovertargetaction="hide" aria-label="Cerrar">✕</button></div>
+      ${withNrc.length?`<div class="nrc-rows">${withNrc.map(r=>`<div class="nrc-row">
+          <div class="c">${esc(r.code)}<small>${esc(r.name)}${r.section?` · Sec. ${esc(r.section)}`:""} · ${esc([...r.days].join(", "))}</small></div>
+          <span class="nrc-num">${esc(r.nrc)}</span>
+          <button class="nrc-copy wide" data-nrc="${esc(r.nrc)}" type="button" aria-label="Copiar NRC ${esc(r.nrc)} de ${esc(r.code)}">📋 Copiar</button>
+        </div>`).join("")}</div>`:`<div class="nrc-empty">Todavía ninguna materia tiene NRC.<br>Agrégalas desde el pénsum con sus secciones oficiales y el NRC se llena solo.</div>`}
+      ${missing.length?`<div class="nrc-note">Sin NRC: ${missing.map(r=>esc(r.code)).join(", ")}</div>`:""}`;
+  }
+  function place(){
+    const r=btn.getBoundingClientRect(),w=pop.offsetWidth,vw=innerWidth;
+    pop.style.left=Math.max(12,Math.min(r.right-w,vw-w-12))+"px";
+    const below=r.bottom+8,fits=below+pop.offsetHeight<=innerHeight-12;
+    pop.style.top=(fits?below:Math.max(12,r.top-8-pop.offsetHeight))+"px";
+  }
+  pop.addEventListener("beforetoggle",e=>{if(e.newState==="open")paint()});
+  pop.addEventListener("toggle",e=>{if(e.newState==="open")place()});
+  addEventListener("resize",()=>{if(pop.matches(":popover-open"))place()});
+  addEventListener("scroll",()=>{if(pop.matches(":popover-open"))place()},{passive:true});
+  window.copyNrcText=copyText;
 })();
 </script>
 </body>
